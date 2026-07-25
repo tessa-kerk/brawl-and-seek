@@ -9,7 +9,7 @@ window.CFG = {
   // live stamp still read "v26" on v27 content). tools/test_touch.py now
   // asserts n === the max ?v= token in index.html, so this can't silently
   // desync again.
-  BUILD: { n: 48, date: '24-07-2026', milestone: 'STEP 1 PLAYABILITY'  },
+  BUILD: { n: 49, date: '25-07-2026', milestone: 'STEP 1 DEVICE FIX'  },
 
   // Palette ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the six locked roles. Never invent a colour per deliverable.
   palette: {

@@ -54,6 +54,7 @@
     ctx.globalAlpha = 1;
 
     if (e.hidden && !e.found) {
+      if (!isPlayer) return;
       drawCamo(ctx, cx, cy, r, (e.camo && e.camo.color) || P.navy, 1);
       if (isPlayer) FX.youAreHere(ctx, cx, cy + r * 0.1, t);
       return;

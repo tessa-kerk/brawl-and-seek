@@ -93,7 +93,7 @@
       const candidate = axis === 'x'
         ? { x: p.x + (prior <= 0 ? -delta : delta), y }
         : { x, y: p.y + (prior <= 0 ? -delta : delta) };
-      if (!overlapsTileSolid(candidate.x, candidate.y, h)) { x = candidate.x; y = candidate.y; }
+      if (!overlapsTileSolid(candidate.x, candidate.y, h) && !overlapsProp(candidate.x, candidate.y, h, p)) { x = candidate.x; y = candidate.y; }
       else if (axis === 'x') x = previous.x;
       else y = previous.y;
     }
@@ -336,9 +336,12 @@
       const bushLayer=document.createElement('canvas'); bushLayer.width=tw; bushLayer.height=th; const bq=bushLayer.getContext('2d');
       bq.drawImage(alphaMask,0,0); bq.globalCompositeOperation='source-in'; bq.globalAlpha=.42; bq.drawImage(plate,region.c0*43,region.r0*43,sw,sh,0,0,tw,th); q.drawImage(bushLayer,0,0); occupiedTargetCache.set(keyRegion,target);
     }
-    ctx.save(); ctx.globalAlpha=bushCoverAlpha; ctx.beginPath();
-    for(let r=region.r0;r<=region.r1;r++) for(let c=region.c0;c<=region.c1;c++) if(isBush(c,r)) ctx.rect(c*T,r*T,T,T);
-    ctx.clip(); ctx.drawImage(target,region.c0*T,region.r0*T); ctx.restore();
+    const local=document.createElement('canvas'); local.width=target.width; local.height=target.height; const l=local.getContext('2d');
+    l.drawImage(target,0,0); l.globalCompositeOperation='destination-in';
+    const lx=Player.x-region.c0*T, ly=Player.y-region.r0*T;
+    const grad=l.createRadialGradient(lx,ly,18,lx,ly,118); grad.addColorStop(0,'rgba(255,255,255,1)'); grad.addColorStop(.72,'rgba(255,255,255,.82)'); grad.addColorStop(1,'rgba(255,255,255,0)');
+    l.fillStyle=grad; l.fillRect(0,0,local.width,local.height);
+    ctx.save(); ctx.globalAlpha=bushCoverAlpha; ctx.drawImage(local,region.c0*T,region.r0*T); ctx.restore();
   }
   function drawIdleGhostBushCorrection(ctx) {
     const mask=window.Assets&&Assets.get('world_mask_bush');
@@ -760,7 +763,9 @@
   function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); roundRectPath(ctx, x, y, w, h, r); }
 
   window.Arena = {
-    T, cols, rows, W, H, grid, isSolid, isSolidAt, isWall, isWater, isBush, props: PROP_COLLIDERS, spawn, collide, camoSurface, draw, drawPropColliders, drawCollisionOverlay, roundRect, roundRectPath,
+    T, cols, rows, W, H, grid, isSolid, isSolidAt, isWall, isWater, isBush, props: PROP_COLLIDERS,
+    debugShiftProp(id,dx,dy){const p=PROP_COLLIDERS.find(q=>q.id===id);if(!p)return false;p.x+=dx;p.y+=dy;return true;},
+    spawn, collide, camoSurface, draw, drawPropColliders, drawCollisionOverlay, roundRect, roundRectPath,
     freeTiles, hideTiles, centre, tileOf, path, pick, drawCamoOverlay, typeAt, wallDrawables, bushCanopyDrawables, propDrawables, truthPatchDrawables,
     isTruthPatch: truthMode, plateForegroundDrawables, drawOccupiedBushTreatment, drawIdleGhostBushCorrection,
   };

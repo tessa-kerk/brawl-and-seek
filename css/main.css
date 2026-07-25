@@ -330,6 +330,17 @@ img#status-icon{width:26px;height:26px;object-fit:contain;font-size:0;}
   #end-board{max-height:none;}
 }
 
+@media (min-width:700px) and (max-width:899px) and (orientation:landscape){
+  #endpanel{left:auto;right:8px;bottom:8px;top:44px;transform:none;width:292px;max-height:none;overflow:hidden;padding:10px 12px;border-radius:12px;}
+  #end-title{font-size:22px;margin:0 0 2px;}
+  #end-sub{font-size:10px;margin:3px 0 5px;}
+  #end-board{max-height:none;margin-bottom:5px;}
+  #end-board li{gap:4px;padding:2px 3px;font-size:9px;}
+  #end-board .st{font-size:8px;}
+  #end-board .sc{min-width:30px;}
+  #replay{font-size:13px;padding:5px 14px;}
+}
+
 /* ======================================================================
    MAP MAKER — the editor frame. This is the pitch's money shot, so it must
    read as a real properties inspector, not a row of debug switches.

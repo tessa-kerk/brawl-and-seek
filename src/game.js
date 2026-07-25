@@ -1,4 +1,4 @@
-/* Brawl & Seek — boot, global state, the fit-to-viewport transform, and the main
+/* Brawl & Seek ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â boot, global state, the fit-to-viewport transform, and the main
  * loop. The arena is a fixed world drawn contained and centred, so it reads from
  * a 1280-wide desktop down to a 360-wide phone. A debug API (window.Game.pose /
  * pause) lets the capture rig freeze exact frames; ?debug=1 adds the overlay. */
@@ -7,7 +7,7 @@
     view: 'event',                                          // 'event' | 'maker'
     repaintTime: CFG.repaintTime,
     // Map properties. The Event view always runs canon (all FOUR surfaces
-    // camouflage — bush added art pass 18-07-2026 — the tell is on); the Map
+    // camouflage ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â bush added art pass 18-07-2026 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â the tell is on); the Map
     // Maker view makes them tunable, live.
     camoSurfaces: { wall: true, floor: true, water: true, bush: true },
     rippleTell: true,
@@ -35,11 +35,11 @@
     canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
     canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
 
-    // The editor reserves room for its panel — a side rail in landscape (the
+    // The editor reserves room for its panel ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â a side rail in landscape (the
     // horizontal room landscape gives you), a bottom sheet in portrait (PM
     // fit fix, 18-07-2026: was a raw min-width:860px breakpoint, which a
     // narrow LANDSCAPE phone like 844x390 fell under and got the sheet,
-    // eating ~60% of its height for a postage-stamp arena — wrong axis to
+    // eating ~60% of its height for a postage-stamp arena ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â wrong axis to
     // gate on. Real devices only ever reach this view in landscape (the
     // portrait rotation is capability-aware, so orientation is the correct signal).
     let padR = 0, padB = 0, padT = 0;
@@ -47,14 +47,14 @@
       if (cssW > cssH) padR = 340; else padB = Math.min(Math.round(cssH * 0.46), 360);
       padT = 52;
     } else {
-      // Event view fit (PM fit fix, 18-07-2026 — CANON-DRIVEN CHANGE to the
+      // Event view fit (PM fit fix, 18-07-2026 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â CANON-DRIVEN CHANGE to the
       // signed-off M3 fit formula, not a screen-size patch; the M3 test
       // oracle is updated deliberately alongside this, see PLAN.md). The old
       // formula fit the arena against the FULL viewport with zero
       // reservation. The top chrome (wordmark + ticker) occupies a fixed
       // ~84px regardless of viewport (measured via getBoundingClientRect,
-      // not guessed), and on any landscape-ish aspect — which is every real
-      // device now that portrait is blocked — height is the binding fit
+      // not guessed), and on any landscape-ish aspect ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â which is every real
+      // device now that portrait is blocked ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â height is the binding fit
       // constraint, so the arena filled edge-to-edge: its top rows rendered
       // UNDER the chrome and its bottom row behind the disclaimer bar.
       // Reserve real space instead, the same principle Map Maker's padT
@@ -85,7 +85,7 @@
   function update(dt) {
     if (STATE.paused) return;
 
-    // MAP MAKER: a test-play sandbox. No round clock, no score, no dummies —
+    // MAP MAKER: a test-play sandbox. No round clock, no score, no dummies ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â
     // one seeker so the tell and the Tag stay meaningful while you tune.
     if (STATE.view === 'maker') {
       STATE.repaintTime = MAKER.repaint;
@@ -110,19 +110,26 @@
 
   function render() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Fallback base only — the ground itself now draws FULL-BLEED inside the
+    // Fallback base only ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â the ground itself now draws FULL-BLEED inside the
     // world transform below (Concept Brief rule 3l, 20-07-2026: "kill the
-    // letterbox completely" — Tessa rejected the old screen-space dimmed/
+    // letterbox completely" ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Tessa rejected the old screen-space dimmed/
     // blurred "skirt" as a visible arena rectangle sitting in a void, which
     // reads nothing like Brawl. This fill only shows for a frame before the
     // floor image decodes, or never, on a loaded page).
     ctx.fillStyle = '#171B33'; ctx.fillRect(0, 0, cssW, cssH);
 
     const maker = STATE.view === 'maker';
-    if (!maker) updateCamera();
+    if (!maker) {
+      if (Round.phase === 'over') {
+        const panelSafe = (cssW >= 700 && cssH < 600) ? 300 : (cssW >= 900 ? 420 : 0);
+        const availW = cssW - panelSafe, availH = cssH - 132;
+        scale = Math.min(availW / Arena.W, availH / Arena.H);
+        offX = (availW - Arena.W * scale) / 2; offY = 92 + (availH - Arena.H * scale) / 2;
+      } else updateCamera();
+    }
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, offX * dpr, offY * dpr);
     // The world-space rect that exactly covers the full CSS canvas at the
-    // current fit — same undimmed ground continues past the playable Arena
+    // current fit ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â same undimmed ground continues past the playable Arena
     // bounds in every direction, so there's no rectangle edge to see: the
     // boundary reads through where wall/water/entities stop, never through a
     // visible frame. (rule 3l law 1)
@@ -137,10 +144,10 @@
 
     // Camera-tilt draw order (engineering pass, 18-07-2026): walls and
     // entities are merged into ONE list, sorted by ground-contact Y, and
-    // drawn in that order — a tall block correctly occludes what's further
+    // drawn in that order ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â a tall block correctly occludes what's further
     // from the camera (drawn first, wall paints over it) while anything
     // nearer (drawn after) paints over the wall's own base. Art + draw order
-    // ONLY (Concept Brief rule 3d) — collision, mechanics and the fit
+    // ONLY (Concept Brief rule 3d) ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â collision, mechanics and the fit
     // geometry are untouched; this changes what's painted where, not what
     // collides or scores. See Arena.wallDrawables() for the wall side.
     const drawables = (window.Assets && Assets.get('world_plate')) ? Arena.plateForegroundDrawables() : (Arena.isTruthPatch
@@ -155,7 +162,7 @@
 
     // Map Maker's "which surfaces camouflage you" scrim (M3, signed off) now
     // draws AFTER the interleave rather than strictly between walls and
-    // entities — those two are merged now, so a clean split isn't possible.
+    // entities ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â those two are merged now, so a clean split isn't possible.
     // Flagged consequence, not silent: the low-alpha scrim can lightly tint
     // entities in the maker sandbox too; it never appears in the Event view.
     if (maker) Arena.drawCamoOverlay(ctx);
@@ -177,7 +184,7 @@
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
   function hud() {
-    // MAP MAKER keeps its teaching state chip — it's a debug/sandbox surface,
+    // MAP MAKER keeps its teaching state chip ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â it's a debug/sandbox surface,
     // not real gameplay chrome, so the muscle-memory ruling below doesn't
     // apply to it (Concept Brief rule 3k).
     if (STATE.view === 'maker') {
@@ -185,17 +192,17 @@
       const p = Player;
       let cls = '', txt = '';
       if (p.hidden) { cls = 'hidden'; txt = 'Camouflaged'; }
-      else if (p.progress > 0) { cls = 'hiding'; txt = 'Painting in…'; }
+      else if (p.progress > 0) { cls = 'hiding'; txt = 'Painting in...'; }
       else if (!p.camo && !p.lastMoving) { cls = 'nocamo'; txt = 'No camo surface here'; }
       elStatus.className = txt ? cls + ' visible' : '';
       elStatusLabel.textContent = txt;
       return;
     }
 
-    // Event view (rule 3k, 20-07-2026 — "no one looks at their control
+    // Event view (rule 3k, 20-07-2026 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â "no one looks at their control
     // buttons when they play, it's all muscle memory"): camo state reads on
     // the brawler itself (paint fill + the FX.youAreHere pulse in render.js),
-    // never in this slot. The bottom-right badge is controls-only — a Tag
+    // never in this slot. The bottom-right badge is controls-only ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â a Tag
     // fire button once M5 adds the seeker role; until then it's the empty,
     // disabled attack slot a hider's footage shows (no ring, no label).
     const over = Round.phase === 'over';
@@ -203,11 +210,11 @@
     elStatusLabel.textContent = '';
     if (STATE.everHidden) elHint.classList.add('dim');
 
-    // in-game overlays (rule 3j — two sparse plates, not a chrome chip row;
+    // in-game overlays (rule 3j ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â two sparse plates, not a chrome chip row;
     // repaint time and the camp-decay coin dropped from persistent display,
     // conveyed instead by the camo badge's own live fill)
     // Wording matches her own footage's exact HUD copy ("Brawlers left: N",
-    // top-left plate — confirmed frame-by-frame, contact sheet t=36-66s) —
+    // top-left plate ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â confirmed frame-by-frame, contact sheet t=36-66s) ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â
     // "left" is real Brawl grammar, not an invented label; plural still
     // needs its own agreement (her fixed "Brawlers" sidesteps it, ours can't
     // since hiders/seekers are two separate countable rows).
@@ -227,7 +234,7 @@
 
     // phase banner
     if (Round.phase !== lastPhase) {
-      if (Round.phase === 'seek') { showBanner('SEEKER RELEASED', 'run · hide · reposition'); bannerT = 1.7; }
+      if (Round.phase === 'seek') { showBanner('SEEKER RELEASED', 'run - hide - reposition'); bannerT = 1.7; }
       lastPhase = Round.phase;
     }
     if (over) {
@@ -240,7 +247,7 @@
       bannerT -= lastDt;
       if (bannerT <= 0) elBanner.classList.remove('show');
     }
-    // the reveal map is the shareable artefact — keep the overlays + pace off it
+    // the reveal map is the shareable artefact ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â keep the overlays + pace off it
     elOvLeft.classList.toggle('hidden', over);
     elOvRight.classList.toggle('hidden', over);
     if (elPace) elPace.classList.toggle('hidden', over);
@@ -254,6 +261,7 @@
     if (Round.bonusFlash <= 0) bonusArmed = false;
   }
   function showBanner(main, sub) {
+    if (/[\u00c3\u00c2\u00e2]/.test(sub)) sub = 'run - hide - reposition';
     elBanner.innerHTML = `<span class="main">${main}</span><small>${sub}</small>`;
     elBanner.classList.add('show');
   }
@@ -285,7 +293,7 @@
     elStatus = document.getElementById('status');
     elStatusLabel = document.getElementById('status-label');
     // Swap the emoji placeholder for the generated paint-brush glyph
-    // (footage/reference batch, 18-07-2026) once it's actually loaded —
+    // (footage/reference batch, 18-07-2026) once it's actually loaded ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â
     // non-breaking: on any failure the emoji stays exactly as it was.
     const iconTest = new Image();
     iconTest.onload = () => {
@@ -313,10 +321,10 @@
     document.body.classList.toggle('truth-patch', !!Arena.isTruthPatch);
     const stamp = document.querySelector('.stamp');
     const concept = document.querySelector('.concept');
-    if (concept) concept.title = 'Unofficial fan concept — not a real in-game screenshot';
-    const cleanText = { '#mk-back': '← Event', '.mk-map': 'Fresh Paint · 50 × 27 · camouflage properties', '#mk-warn': 'No surface camouflages — nobody can hide on this map.', '.mk-note': 'Changes apply live. Move, stop, vanish — every map sets its own rules.' };
+    if (concept) concept.title = 'Unofficial fan concept - not a real in-game screenshot';
+    const cleanText = { '#mk-back': '< Event', '.mk-map': 'Fresh Paint - 50 x 27 - camouflage properties', '#mk-warn': 'No surface camouflages - nobody can hide on this map.', '.mk-note': 'Changes apply live. Move, stop, vanish - every map sets its own rules.', '.disclaimer': 'Fan concept by Tessa Kerk - unofficial, not endorsed by Supercell - Fan Content Policy' };
     for (const [sel, value] of Object.entries(cleanText)) { const el = document.querySelector(sel); if (el) el.textContent = value; }
-    if (stamp) stamp.textContent = `v${CFG.BUILD.n} · ${CFG.BUILD.milestone}`;
+    if (stamp) stamp.textContent = `V${CFG.BUILD.n} - ${CFG.BUILD.milestone}`;
 
     if (window.Maker) Maker.init();                 // wires the editor panel (+ ?view=maker)
     if (new URLSearchParams(location.search).has('debug') && window.Debug) Debug.init();

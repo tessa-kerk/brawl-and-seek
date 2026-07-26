@@ -20,8 +20,13 @@ with game() as (pg, errs):
     props = pg.evaluate("Arena.props.map(({id,kind,x,y,radius})=>({id,kind,x,y,radius}))")
     W, H = cols * T, rows * T
 
+    corridor = {(c, r) for r in (9, 10) for c in range(22, 28)}
     def solid(c, r):
-        return (c < 0 or r < 0 or c >= cols or r >= rows) or grid[r][c] in "#~"
+        if c < 0 or r < 0 or c >= cols or r >= rows:
+            return True
+        if r <= 2:
+            return True
+        return grid[r][c] in "#~" and (c, r) not in corridor
 
     def box_hits(x, y):
         c0 = math.floor((x - h) / T); c1 = math.floor((x + h) / T)

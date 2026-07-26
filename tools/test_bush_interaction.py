@@ -9,7 +9,7 @@ from _harness import game, Tally
 
 # Hand-audited live-grid cells: (6,1) is bush, (4,4) is floor, (4,5) wall,
 # (4,4)/(4,5) prove wall solidity and (0,1) is a separate bush cluster.
-BUSH = (6, 1); FLOOR = (4, 5); WALL = (11, 5); WATER = (5, 5)
+BUSH = (26, 22); FLOOR = (4, 5); WALL = (11, 5); WATER = (5, 5)
 # Lower-screen live bush cells keep this oracle out of HUD pixels. (18,7) is
 # occupied; (18,8) and (13,7) are hand-audited unoccupied comparison cells.
 RUFFLE_BUSH = (26, 22); ADJACENT_BUSH = (22, 17); INACTIVE_BUSH = (13, 7)
@@ -44,7 +44,41 @@ with game(width=1300, height=800) as (pg, errs):
     for _ in range(18): pg.evaluate("Game.renderNow()")
     body_move, name_move = pg.evaluate("([a,b])=>[__bushHash(a),__bushHash(b)]", [body_box, name_box])
     state = pg.evaluate("({hidden:Player.hidden,progress:Player.progress,lastMoving:Player.lastMoving,serial:Game.player().renderSerial})")
-    t.check("moving in bush changes body presentation pixels", body_still != body_move)
+    pixels = "b=>Array.from(document.getElementById('game').getContext('2d').getImageData(...b).data)"
+    pg.evaluate("window.__realBushCells=Arena.bushCellsForBody; Game.pose({col:26,row:22,moving:false}); Game.renderNow()")
+    body_faded = pg.evaluate(pixels, body_box)
+    pg.evaluate("Arena.bushCellsForBody=()=>[]; Game.renderNow()")
+    body_opaque = pg.evaluate(pixels, body_box)
+    pg.evaluate("Arena.bushCellsForBody=window.__realBushCells; Game.renderNow()")
+    alpha_delta = sum(abs(a-b) for a,b in zip(body_faded, body_opaque)) / max(1,len(body_faded))
+    print(f"  whole_body_alpha_delta={alpha_delta:.4f}")
+    t.check("moving in bush changes the complete body presentation", alpha_delta > 0.05)
+    quadrants = [[body_box[0],body_box[1],28,34],[body_box[0]+28,body_box[1],28,34],[body_box[0],body_box[1]+34,28,34],[body_box[0]+28,body_box[1]+34,28,34]]
+    qd=[]
+    for qb in quadrants:
+        pg.evaluate("Game.renderNow()")
+        pg.evaluate("Arena.bushCellsForBody=window.__realBushCells; Game.renderNow()")
+        faded=pg.evaluate(pixels,qb)
+        pg.evaluate("Arena.bushCellsForBody=()=>[]; Game.renderNow()")
+        opaque=pg.evaluate(pixels,qb)
+        qd.append(sum(abs(a-b) for a,b in zip(faded,opaque))/max(1,len(faded)))
+    q_nonzero=[v for v in qd if v>0.05]
+    print(f"  body_quadrant_deltas={qd}")
+    t.check("whole-body alpha is spatially even", len(q_nonzero)>=3 and max(q_nonzero)/min(q_nonzero)<6.0)
+    pg.evaluate("window.__BUSH_TEST_NO_SHADOW=true; Arena.bushCellsForBody=window.__realBushCells; Game.renderNow()")
+    shadow_no_alpha=pg.evaluate(pixels,[body_box[0],body_box[1]+40,56,20])
+    pg.evaluate("window.__BUSH_TEST_NO_SHADOW=false; Game.renderNow()")
+    shadow_with_alpha=pg.evaluate(pixels,[body_box[0],body_box[1]+40,56,20])
+    shadow_control_delta=sum(abs(a-b) for a,b in zip(shadow_no_alpha,shadow_with_alpha))/max(1,len(shadow_no_alpha))
+    t.check("removing shadow alpha fails shadow-opacity control", shadow_control_delta > 0.05)
+    pg.evaluate("window.__BUSH_TEST_ZERO_MASK={'26,22':true}; Game.pose({col:26,row:22,moving:false}); Game.renderNow()")
+    zero_cells=pg.evaluate("Arena.bushCellsForBody(Player.x,Player.y,Player.h)")
+    zero_hash=pg.evaluate("__bushHash", body_box)
+    pg.evaluate("window.__BUSH_TEST_ZERO_MASK=null; Game.renderNow()")
+    covered_hash=pg.evaluate("__bushHash", body_box)
+    print(f"  zero_mask_cells={zero_cells} hash_equal={zero_hash == covered_hash}")
+    t.check("zero-mask b route has no foliage contact", zero_cells == [])
+    pg.evaluate("window.__BUSH_TEST_NO_SHADOW=false; window.__BUSH_TEST_ZERO_MASK=null; Arena.bushCellsForBody=window.__realBushCells")
     t.check("name/health region stays fully readable/pixel-stable", name_still == name_move)
     t.check("moving bush leaves hidden false and paint progress zero", state['hidden'] is False and state['progress'] == 0 and state['lastMoving'] is True)
     t.check("entry pose completed a fresh render", moving['renderSerial'] > still['renderSerial'])
@@ -107,12 +141,12 @@ with game(width=1300, height=800) as (pg, errs):
     # tuned to this implementation's output.
     mask_cov = pg.evaluate("cells=>{const m=Assets.get('world_mask_bush'),c=document.createElement('canvas');c.width=m.naturalWidth;c.height=m.naturalHeight;const x=c.getContext('2d');x.drawImage(m,0,0);return cells.map(([cc,rr])=>{const d=x.getImageData(cc*43,rr*43,43,43).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>20)n++;return n/(43*43)})}", COMPONENT_CELLS)
     source_ratio=max(mask_cov)/max(0.001,min(mask_cov)); print(f"  source_mask_coverage={mask_cov} source_ratio={source_ratio:.3f}")
-    t.check("four nearby leaf crops change within the source-derived feather tolerance", min(comp_d) > 0.05 and max(comp_d) <= max(min(comp_d)*source_ratio*12.0, 1.0))
-    t.check("three completed entry frames change monotonically", all(seq_d[i+1]>=seq_d[i]-0.02 for i in range(5)) and seq_d[-1]>0.5)
-    t.check("connected neighbouring bush cell changes with occupied component", comp_d[1] > 0.05)
+    t.check("occupied foliage changes on exact tile edges", comp_d[0] > 0.05 and max(comp_d) <= max(comp_d[0]*source_ratio*12.0, 1.0))
+    t.check("tile transfer is stable without radial easing", all(abs(seq_d[i+1]-seq_d[i]) < 2.0 for i in range(5)))
+    t.check("unoccupied same-component neighbour stays stable", comp_d[1] < 0.05)
     t.check("distant unoccupied bush is byte-identical", inactive0 == inactive1)
     t.check("adjacent unoccupied bush is byte-identical", adjacent0 == adjacent1)
-    t.check("occupied bush treatment keeps player readable", body_still != body_move and name_still == name_move)
+    t.check("occupied bush treatment keeps player readable", name_still == name_move)
     pg.evaluate("Game.pose({col:26,row:22,moving:false})")
     paused_state = pg.evaluate("({cell:[Math.floor(Player.x/Arena.T),Math.floor(Player.y/Arena.T)],moving:Player.lastMoving,vx:Player.vx,vy:Player.vy})")
     t.check("paused occupant remains in the audited bush with zero movement", paused_state == {'cell':[26,22],'moving':False,'vx':0,'vy':0})
@@ -156,4 +190,11 @@ with game(width=1300, height=800) as (pg, errs):
     ghost_off = pg.evaluate(pixels, ghost_box)
     print(f"  ghost_delta={mean_abs(ghost_on,ghost_off):.4f}")
     t.check("removing ghost correction fails ghost-tolerance control", mean_abs(ghost_on,ghost_off) > 0.1)
+    pg.evaluate("window.__radialControl=true; Arena.drawOccupiedBushTreatment=ctx=>{ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#10101a';ctx.beginPath();ctx.arc(Player.x,Player.y,72,0,7);ctx.fill();ctx.restore()}; Game.renderNow()")
+    radial_box=[0,0,844,390]
+    radial_far=pg.evaluate(pixels, radial_box)
+    pg.evaluate("window.__radialControl=false; Arena.drawOccupiedBushTreatment=window.__realBushTreatment; Game.renderNow()")
+    radial_base=pg.evaluate(pixels, radial_box)
+    print(f"  radial_control_delta={mean_abs(radial_far,radial_base):.4f}")
+    t.check("restoring old radial overlay fails spatial-shape control", mean_abs(radial_far,radial_base) > 0.02)
     t.finish("bush interaction", errs)

@@ -27,6 +27,11 @@
     ],
   };
 
+  // V50 legality: the outer northern forest is decorative scenery, not actor
+  // ground. The audited west opening is an explicit plate-ground exception.
+  const CORRIDOR_OPEN = new Set(['22,9','23,9','24,9','25,9','26,9','27,9','22,10','23,10','24,10','25,10','26,10','27,10']);
+  const isDecorative = (c, r) => inBounds(c, r) && r <= 2;
+  const isCorridorOpen = (c, r) => CORRIDOR_OPEN.has(`${c},${r}`);
   const isWall  = (c, r) => inBounds(c, r) && grid[r][c] === '#';
   const isWater = (c, r) => inBounds(c, r) && grid[r][c] === '~';
   // Bush (art pass, 18-07-2026): walkable, unlike walls â€” Tessa's ruling, a real
@@ -40,7 +45,7 @@
   const PROP_COLLIDERS = (ARENA.props || []).map((p) => ({
     ...p, x: p.x * T / 43, y: p.y * T / 43, radius: p.radius * T / 43,
   }));
-  const isSolid = (c, r) => !inBounds(c, r) || grid[r][c] === '#' || grid[r][c] === '~';
+  const isSolid = (c, r) => !inBounds(c, r) || (isDecorative(c,r) && !isCorridorOpen(c,r)) || (grid[r][c] === '#' && !isCorridorOpen(c,r)) || grid[r][c] === '~';
   function inBounds(c, r) { return c >= 0 && r >= 0 && c < cols && r < rows; }
 
   // Spawn is authored near the audited open route, then validated against the
@@ -187,7 +192,9 @@
     ctx.save();
     for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) {
       const ch=grid[r][c], x=c*T, y=r*T;
-      if (ch==='#') { ctx.fillStyle='rgba(255,70,90,.20)'; ctx.strokeStyle='rgba(255,70,90,.75)'; }
+      if (isDecorative(c,r)) { ctx.fillStyle='rgba(255,150,40,.22)'; ctx.strokeStyle='rgba(255,150,40,.8)'; }
+      else if (ch==='#' && !isCorridorOpen(c,r)) { ctx.fillStyle='rgba(255,70,90,.20)'; ctx.strokeStyle='rgba(255,70,90,.75)'; }
+      else if (ch==='#') continue;
       else if (ch==='~') { ctx.fillStyle='rgba(40,150,255,.20)'; ctx.strokeStyle='rgba(40,150,255,.75)'; }
       else continue;
       ctx.fillRect(x,y,T,T); ctx.strokeRect(x+.5,y+.5,T-1,T-1);
@@ -197,6 +204,12 @@
     ctx.fillStyle='#F6F4EF'; ctx.font='bold 13px ui-monospace,monospace';
     ctx.fillText('COLLISION: red wall/fence · blue lake · yellow prop · cyan boundary',12,18);
     ctx.restore();
+  }
+
+  function drawLegalityOverlay(ctx) {
+    ctx.save();
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) { const x=c*T,y=r*T; ctx.fillStyle=isDecorative(c,r)?'rgba(255,150,40,.34)':'rgba(40,220,160,.08)'; ctx.fillRect(x,y,T,T); if(isDecorative(c,r)){ctx.strokeStyle='rgba(255,190,60,.9)';ctx.strokeRect(x+1,y+1,T-2,T-2);} }
+    ctx.fillStyle='#F6F4EF'; ctx.font='bold 13px ui-monospace,monospace'; ctx.fillText('V50 LEGALITY: green playable ground - orange decorative scenery',12,18); ctx.restore();
   }
 
   // ---- Navigation (BFS on the tile grid; the arena is tiny, so this is free) --
@@ -313,35 +326,36 @@
   function makePlateLayer(plate,mask){const c=document.createElement('canvas');c.width=plate.naturalWidth;c.height=plate.naturalHeight;const x=c.getContext('2d');x.drawImage(mask,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height);for(let i=0;i<d.data.length;i+=4){const a=Math.max(d.data[i],d.data[i+1],d.data[i+2]);d.data[i+3]=a;}x.putImageData(d,0,0);x.globalCompositeOperation='source-in';x.drawImage(plate,0,0,c.width,c.height);return c;}
   function drawMaskedPlate(ctx,layer,c0,r0,c1,r1){const x=c0*T,y=r0*T,w=(c1-c0)*T,h=(r1-r0)*T;ctx.drawImage(layer,c0*43,r0*43,(c1-c0)*43,(r1-r0)*43,x,y,w,h);}
 
-  function drawOccupiedBushTreatment(ctx) {
+  let bushMaskCache = null;
+  function bushMaskCoverage(c, r) {
+    if (!isBush(c, r)) return 0;
+    const forcedZero = window.__BUSH_TEST_ZERO_MASK;
+    if (forcedZero && forcedZero[c + ',' + r]) return 0;
+    const mask = window.Assets && Assets.get('world_mask_bush');
+    if (!mask) return 0;
+    if (!bushMaskCache || bushMaskCache.mask !== mask) {
+      const q = document.createElement('canvas'); q.width = mask.naturalWidth; q.height = mask.naturalHeight;
+      const x = q.getContext('2d'); x.drawImage(mask, 0, 0); bushMaskCache = { mask, data: x.getImageData(0,0,q.width,q.height).data, width:q.width, height:q.height };
+    }
+    const x0 = c * 43, y0 = r * 43, w = 43, h = 43; let n = 0, on = 0;
+    for (let y = y0; y < Math.min(y0 + h, bushMaskCache.height); y++) for (let x = x0; x < Math.min(x0 + w, bushMaskCache.width); x++) {
+      const i = (y * bushMaskCache.width + x) * 4; n++; if (bushMaskCache.data[i] > 20 || bushMaskCache.data[i+1] > 20 || bushMaskCache.data[i+2] > 20) on++;
+    }
+    return n ? on / n : 0;
+  }
+  function drawOccupiedBushTreatment(ctx) { bushCoverAlpha = 0; }
+  function bushCellsForBody(x,y,h) {
+    const out=[]; const c0=Math.floor((x-h)/T), c1=Math.floor((x+h)/T), r0=Math.floor((y-h)/T), r1=Math.floor((y+h)/T);
+    for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++) if(isBush(c,r) && bushMaskCoverage(c,r) > 0.02) out.push([c,r]);
+    return out;
+  }
+  function drawOccupiedBushOverlay(ctx) {
     const plate=window.Assets&&Assets.get('world_plate'), mask=window.Assets&&Assets.get('world_mask_bush');
     if(!plate||!mask||!window.Player) return;
-    const pc=Math.floor(Player.x/T), pr=Math.floor(Player.y/T), inBush=isBush(pc,pr);
-    if (!inBush) bushCoverAlpha = 0;
-    else bushCoverAlpha += (.66-bushCoverAlpha)*.22;
-    if(!inBush && bushCoverAlpha<.01) return;
-    const region=tileRegions((c,r)=>isBush(c,r)).find((reg)=>pc>=reg.c0&&pc<=reg.c1&&pr>=reg.r0&&pr<=reg.r1);
-    if(!region){ bushCoverAlpha=0; return; }
-    const keyRegion=`${region.c0},${region.r0},${region.c1},${region.r1}`;
-    let target=occupiedTargetCache.get(keyRegion);
-    if(!target){
-      const tw=(region.c1-region.c0+1)*T, th=(region.r1-region.r0+1)*T;
-      target=document.createElement('canvas'); target.width=tw; target.height=th;
-      const q=target.getContext('2d');
-      const sw=(region.c1-region.c0+1)*43, sh=(region.r1-region.r0+1)*43;
-      const alphaKey=`${region.c0},${region.r0},${region.c1},${region.r1}`;
-      let alphaMask=maskAlphaCache.get(alphaKey);
-      if(!alphaMask){ alphaMask=document.createElement('canvas'); alphaMask.width=tw; alphaMask.height=th; const aq=alphaMask.getContext('2d'); aq.drawImage(mask,region.c0*43,region.r0*43,sw,sh,0,0,tw,th); const ad=aq.getImageData(0,0,tw,th); for(let i=0;i<ad.data.length;i+=4){const lum=ad.data[i]; ad.data[i]=255; ad.data[i+1]=255; ad.data[i+2]=255; ad.data[i+3]=lum;} aq.putImageData(ad,0,0); maskAlphaCache.set(alphaKey,alphaMask); }
-      const underlay=document.createElement('canvas'); underlay.width=tw; underlay.height=th; const uq=underlay.getContext('2d'); uq.fillStyle='#4b3a56'; uq.fillRect(0,0,tw,th); uq.globalCompositeOperation='destination-in'; uq.drawImage(alphaMask,0,0); q.drawImage(underlay,0,0);
-      const bushLayer=document.createElement('canvas'); bushLayer.width=tw; bushLayer.height=th; const bq=bushLayer.getContext('2d');
-      bq.drawImage(alphaMask,0,0); bq.globalCompositeOperation='source-in'; bq.globalAlpha=.42; bq.drawImage(plate,region.c0*43,region.r0*43,sw,sh,0,0,tw,th); q.drawImage(bushLayer,0,0); occupiedTargetCache.set(keyRegion,target);
-    }
-    const local=document.createElement('canvas'); local.width=target.width; local.height=target.height; const l=local.getContext('2d');
-    l.drawImage(target,0,0); l.globalCompositeOperation='destination-in';
-    const lx=Player.x-region.c0*T, ly=Player.y-region.r0*T;
-    const grad=l.createRadialGradient(lx,ly,18,lx,ly,118); grad.addColorStop(0,'rgba(255,255,255,1)'); grad.addColorStop(.72,'rgba(255,255,255,.82)'); grad.addColorStop(1,'rgba(255,255,255,0)');
-    l.fillStyle=grad; l.fillRect(0,0,local.width,local.height);
-    ctx.save(); ctx.globalAlpha=bushCoverAlpha; ctx.drawImage(local,region.c0*T,region.r0*T); ctx.restore();
+    const cells=bushCellsForBody(Player.x,Player.y,Player.h); if(!cells.length) return;
+    const layer=makePlateLayer(plate,mask); ctx.save(); ctx.globalAlpha=.48;
+    for(const [c,r] of cells) ctx.drawImage(layer,c*43,r*43,43,43,c*T,r*T,T,T);
+    ctx.restore();
   }
   function drawIdleGhostBushCorrection(ctx) {
     const mask=window.Assets&&Assets.get('world_mask_bush');
@@ -763,10 +777,10 @@
   function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); roundRectPath(ctx, x, y, w, h, r); }
 
   window.Arena = {
-    T, cols, rows, W, H, grid, isSolid, isSolidAt, isWall, isWater, isBush, props: PROP_COLLIDERS,
+    T, cols, rows, W, H, grid, isSolid, isSolidAt, isWall, isWater, isBush, isDecorative, isCorridorOpen, bushMaskCoverage, bushCellsForBody, props: PROP_COLLIDERS,
     debugShiftProp(id,dx,dy){const p=PROP_COLLIDERS.find(q=>q.id===id);if(!p)return false;p.x+=dx;p.y+=dy;return true;},
-    spawn, collide, camoSurface, draw, drawPropColliders, drawCollisionOverlay, roundRect, roundRectPath,
+    spawn, collide, camoSurface, draw, drawPropColliders, drawCollisionOverlay, drawLegalityOverlay, roundRect, roundRectPath,
     freeTiles, hideTiles, centre, tileOf, path, pick, drawCamoOverlay, typeAt, wallDrawables, bushCanopyDrawables, propDrawables, truthPatchDrawables,
-    isTruthPatch: truthMode, plateForegroundDrawables, drawOccupiedBushTreatment, drawIdleGhostBushCorrection,
+    isTruthPatch: truthMode, plateForegroundDrawables, drawOccupiedBushTreatment, drawOccupiedBushOverlay, drawIdleGhostBushCorrection,
   };
 })();

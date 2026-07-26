@@ -48,15 +48,19 @@
   function drawHider(ctx, e, t, isPlayer) {
     if (e.found && !isPlayer) return;               // found dummies are now seekers
     const cx = e.x, cy = e.y, r = e.r, p = e.progress, col = e.col;
+    const localBush = isPlayer && Arena.bushCellsForBody && Arena.bushCellsForBody(e.x,e.y,e.h).length > 0;
+    const bushAlpha = localBush && !e.hidden ? .58 : 1;
+    ctx.save();
 
-    ctx.globalAlpha = (1 - p) * 0.28; ctx.fillStyle = '#000';
+    const shadowAlpha = window.__BUSH_TEST_NO_SHADOW ? 1 : bushAlpha;
+    ctx.globalAlpha = (1 - p) * 0.28 * shadowAlpha; ctx.fillStyle = '#000';
     ctx.beginPath(); ctx.ellipse(cx, cy + r * 1.12, r * 0.8, r * 0.3, 0, 0, 7); ctx.fill();
-    ctx.globalAlpha = 1;
 
     if (e.hidden && !e.found) {
-      if (!isPlayer) return;
+      if (!isPlayer) { ctx.restore(); return; }
       drawCamo(ctx, cx, cy, r, (e.camo && e.camo.color) || P.navy, 1);
       if (isPlayer) FX.youAreHere(ctx, cx, cy + r * 0.1, t);
+      ctx.restore();
       return;
     }
 
@@ -64,9 +68,8 @@
     const inBush = isPlayer && Arena.isBush(Math.floor(cx / Arena.T), Math.floor(cy / Arena.T));
     const sweepX = left + p * (right - left);
     if (p <= 0 || e.found) {
-      if (inBush && e.lastMoving) ctx.globalAlpha = 0.48;
+      ctx.globalAlpha = bushAlpha;
       drawNormal(ctx, cx, cy, r, e.facing, col);
-      ctx.globalAlpha = 1;
     } else {
       ctx.save(); ctx.beginPath(); ctx.rect(sweepX, cy - r * 2, right - sweepX + r, r * 4); ctx.clip();
       drawNormal(ctx, cx, cy, r, e.facing, col); ctx.restore();
@@ -74,8 +77,10 @@
       drawCamo(ctx, cx, cy, r, (e.camo && e.camo.color) || P.navy, 0.55 + 0.45 * p); ctx.restore();
       drawWetEdge(ctx, sweepX, cy, r, t);
     }
+    ctx.globalAlpha = 1;
     if (p > 0 && p < 1) drawRing(ctx, cx, cy, r, p);
     drawNameTag(ctx, cx, cy, r, e.name, 1 - p, e.found ? 0 : 1);
+    ctx.restore();
   }
 
   function drawSeeker(ctx, s, t) {

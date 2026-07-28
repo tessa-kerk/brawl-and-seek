@@ -7,6 +7,8 @@
     world_mask_lake: 'assets/world/d003-mask-lake.png',
     world_collision_sdf: 'assets/world/v54-d016-collision-sdf.png',
     world_mask_bush: 'assets/world/d003-mask-bush.png',
+    world_bush_overlay: 'assets/world/v55-d022-bush-world-overlay.png',
+    bush_component_alpha: 'assets/world/v55-d022-bush-component-source.png',
       bones_skull: 'assets/world/v53b-fossil-skull.png',
       bones_ribs: 'assets/world/v53b-fossil-ribs.png',
       bones_pair: 'assets/world/v53b-fossil-bone-pair.png',

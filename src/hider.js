@@ -7,7 +7,10 @@
   const T = CFG.tile;
 
   function make(def, tile) {
-    const c = Arena.centre(tile.c, tile.r);
+    const raw = tile.x != null ? { x: tile.x, y: tile.y } : Arena.centre(tile.c, tile.r);
+    const safe = findSafe(raw) ||
+      Arena.safeActorPosition?.(Arena.W / 2, Arena.H / 2, CFG.playerRadius * T) || raw;
+    const c = safe;
     return {
       name: def.name, col: def, isPlayer: false,
       x: c.x, y: c.y, h: CFG.playerRadius * T, r: CFG.playerRadius * T * 1.02,
@@ -17,6 +20,17 @@
       score: 0, camp: 0, rate: TUNING.hider.scoreRate, lastHideSpot: null,
       state: 'travel', dwell: 0, path: [], wp: 0, stall: 0,
     };
+  }
+
+  function findSafe(raw) {
+    const r = CFG.playerRadius * T;
+    for (const d of [0, 8, -8, 16, -16, 24, -24]) {
+      for (const e of [0, 8, -8, 16, -16, 24, -24]) {
+        const s = Arena.safeActorPosition?.(raw.x + d, raw.y + e, r);
+        if (s) return s;
+      }
+    }
+    return null;
   }
 
   function pickHideTile(from, minTiles) {
@@ -32,16 +46,21 @@
   function reset() {
     list.length = 0;
     const sp = Arena.spawn();
-    // spawn each dummy on a free tile away from the player's spawn
-    const opts = Arena.freeTiles.filter((t) => {
-      const c = Arena.centre(t.c, t.r);
-      return AI.tileDist(sp.x, sp.y, c.x, c.y) > 2.2;
-    });
+    const required = CFG.characters.dummies.slice(0, TUNING.counts.dummies).length;
+    const safePool = Arena.freeTiles.map((tile) => {
+      const c = Arena.centre(tile.c, tile.r);
+      const safe = findSafe(c);
+      return safe ? { tile, safe } : null;
+    }).filter(Boolean);
+    if (safePool.length < required) throw new Error('No safe hider spawn pool: ' + safePool.length);
+    const farPool = safePool.filter((p) => AI.tileDist(sp.x, sp.y, p.safe.x, p.safe.y) > 2.2);
+    const pool = farPool.length >= required ? farPool : safePool;
     const used = new Set();
     CFG.characters.dummies.slice(0, TUNING.counts.dummies).forEach((def) => {
-      let t; let guard = 0;
-      do { t = Arena.pick(opts); guard++; } while (used.has(t.c + ',' + t.r) && guard < 40);
-      used.add(t.c + ',' + t.r);
+      const pick = pool.find((p) => !used.has(p.tile.c + ',' + p.tile.r));
+      if (!pick) throw new Error('Safe hider pool exhausted');
+      used.add(pick.tile.c + ',' + pick.tile.r);
+      const t = { x: pick.safe.x, y: pick.safe.y, c: pick.tile.c, r: pick.tile.r };
       const d = make(def, t);
       AI.goTo(d, pickHideTile(d, 0));
       list.push(d);

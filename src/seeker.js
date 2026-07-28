@@ -41,13 +41,19 @@
     // start the seeker far from the player's spawn
     const far = Arena.freeTiles
       .map((t) => ({ t, c: Arena.centre(t.c, t.r) }))
+      .filter(({c}) => Arena.safeActorPosition?.(c.x,c.y,CFG.playerRadius*T*1.02))
       .sort((a, b) => AI.tileDist(sp.x, sp.y, b.c.x, b.c.y) - AI.tileDist(sp.x, sp.y, a.c.x, a.c.y))[0];
-    list.push(make(far.c.x, far.c.y));
+    const safe = far || {c: Arena.spawn()};
+    list.push(make(safe.c.x, safe.c.y));
   }
 
   // A found hider becomes a seeker — but not instantly, or a lucky find next to
   // two more hiders cascades the whole round in a couple of seconds.
-  function spawnAt(x, y) { const s = make(x, y); s.state = 'patrol'; s.hold = TUNING.seeker.spawnHold; list.push(s); }
+  function spawnAt(x, y) {
+    const safe=Arena.safeActorPosition?.(x,y,CFG.playerRadius*T);
+    const pos=safe || Arena.spawn();
+    const s = make(pos.x, pos.y); s.state = 'patrol'; s.hold = TUNING.seeker.spawnHold; list.push(s);
+  }
 
   // ---- the Tag: a fired projectile ---------------------------------------
   /* A tag that hits nothing — empty air or a wall — costs 30, exactly as a

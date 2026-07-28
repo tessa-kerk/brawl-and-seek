@@ -140,7 +140,9 @@
     Arena.draw(ctx, tSec, bleed);                    // ground layer: full-bleed floor, then bush, water (flat, always first)
     FX.draw(ctx);
     if (maker) Arena.drawCamoOverlay(ctx);
+    if (window.Assets && Assets.get('world_plate') && Arena.resetBushTreatmentFrame) Arena.resetBushTreatmentFrame();
     if (window.Assets && Assets.get('world_plate') && Arena.drawOccupiedBushTreatment) Arena.drawOccupiedBushTreatment(ctx);
+    if (window.Assets && Assets.get('world_bush_overlay') && Arena.drawBushWorldOverlay) Arena.drawBushWorldOverlay(ctx);
     if (maker) Arena.drawCamoOverlay(ctx);
 
     // Camera-tilt draw order (engineering pass, 18-07-2026): walls and
@@ -287,6 +289,10 @@
     Reveal.hidePanel();
     lastPhase = 'hide'; bannerT = 0; bonusArmed = false;
     elBanner.classList.remove('show');
+    // Reveal changes the fit for the results panel. Restore the normal
+    // follow-camera transform before the first frame of the new round.
+    resize();
+    updateCamera();
   }
 
   function start() {
@@ -358,6 +364,7 @@
     get scale() { return scale; }, get off() { return { x: offX, y: offY }; },
     player() { return { x: Player.x, y: Player.y, screenX: Player.x * scale + offX, screenY: Player.y * scale + offY, renderSerial }; },
     renderNow() { render(); return renderSerial; },
+    step(dt=1/60) { update(dt); render(); return renderSerial; },
     get camera() { return { x: cameraX, y: cameraY, anchor: CFG.camera.anchor, clampedTop: cameraY === 0 }; },
     pause() { STATE.paused = true; }, resume() { STATE.paused = false; last = 0; },
     setReduceMotion(b) { STATE.reduceMotion = !!b; },

@@ -137,8 +137,13 @@ with game(width=1300, height=800) as (pg, errs):
     comp_d = [mean_abs(a,b) for a,b in zip(comp_occ,comp_idle)]
     print(f"  component_deltas={comp_d}")
     owners = pg.evaluate("window.__BUSH_DRAW_OWNERS || []")
-    print(f"  bush_draw_owners={owners}")
-    t.check("occupied treatment draw ownership is footprint-only", owners == [[26,22]])
+    treated = pg.evaluate("window.__BUSH_DRAW_TREATED || []")
+    print(f"  bush_draw_owners={owners} bush_draw_treated={treated}")
+    t.check("occupied treatment ownership remains footprint-only", owners == [[26,22]])
+    t.check(
+        "treated foliage is the occupied cell plus every immediate connected Tetris neighbour",
+        sorted(treated) == sorted([[26,22],[27,22],[26,23]])
+    )
     # Source-derived tolerance: ratio of audited raw-mask coverage in the four
     # cells, printed so the threshold is tied to the immutable mask rather than
     # tuned to this implementation's output.
@@ -146,7 +151,12 @@ with game(width=1300, height=800) as (pg, errs):
     source_ratio=max(mask_cov)/max(0.001,min(mask_cov)); print(f"  source_mask_coverage={mask_cov} source_ratio={source_ratio:.3f}")
     t.check("occupied foliage changes on exact tile edges", comp_d[0] > 0.05 and max(comp_d) <= max(comp_d[0]*source_ratio*12.0, 1.0))
     t.check("tile transfer is stable without radial easing", all(abs(seq_d[i+1]-seq_d[i]) < 2.0 for i in range(5)))
-    t.check("unoccupied same-component neighbour stays stable", comp_d[1] < 0.05)
+    # Directive 022 PM oracle: the two four-way neighbours form the local
+    # Tetris-shaped response. The diagonal is two graph steps away and must
+    # remain stable; this prevents both occupied-only squares and broad fades.
+    t.check("immediate connected right neighbour follows the treatment", comp_d[1] > 0.05)
+    t.check("immediate connected lower neighbour follows the treatment", comp_d[2] > 0.05)
+    t.check("two-step diagonal component cell stays stable", comp_d[3] < 0.05)
     t.check("distant unoccupied bush is byte-identical", inactive0 == inactive1)
     t.check("adjacent unoccupied bush is byte-identical", adjacent0 == adjacent1)
     t.check("occupied bush treatment keeps player readable", name_still == name_move)
@@ -187,15 +197,21 @@ with game(width=1300, height=800) as (pg, errs):
     broken = pg.evaluate("({hidden:Player.hidden,progress:Player.progress})")
     t.check("still bush retains paint-in hidden state; movement breaks it", hidden['hidden'] and hidden['progress'] == 1 and not broken['hidden'] and broken['progress'] == 0)
     # A fixed distant-bush correction is forbidden: it caused the translucent
-    # bush Tessa saw while the player was nowhere near that tile.
+    # bush Tessa saw while the player was nowhere near that tile. The product
+    # export itself must be absent and repeated idle renders must be stable.
     ghost_box = pg.evaluate("([x,y,w,h])=>{const s=Game.scale,o=Game.off;return [x*s+o.x,y*s+o.y,w*s,h*s]}",[1100,470,96,44])
-    ghost_on = pg.evaluate(pixels, ghost_box)
-    pg.evaluate("window.__realGhost=Arena.drawIdleGhostBushCorrection; Arena.drawIdleGhostBushCorrection=()=>{}; Game.renderNow()")
-    ghost_off = pg.evaluate(pixels, ghost_box)
-    print(f"  ghost_delta={mean_abs(ghost_on,ghost_off):.4f}")
-    t.check("no fixed distant-bush correction changes an unoccupied tile", mean_abs(ghost_on,ghost_off) < 0.01)
-    pg.evaluate("window.__radialControl=true; Arena.drawOccupiedBushTreatment=ctx=>{ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#10101a';ctx.beginPath();ctx.arc(Player.x,Player.y,72,0,7);ctx.fill();ctx.restore()}; Game.renderNow()")
-    radial_box=[0,0,844,390]
+    pg.evaluate("Game.pose({col:40,row:20,moving:false}); Game.renderNow()")
+    ghost_first = pg.evaluate(pixels, ghost_box)
+    pg.evaluate("Game.renderNow()")
+    ghost_second = pg.evaluate(pixels, ghost_box)
+    print(f"  ghost_idle_delta={mean_abs(ghost_first,ghost_second):.4f}")
+    t.check("fixed distant-bush correction is absent from the product API", not pg.evaluate("'drawIdleGhostBushCorrection' in Arena"))
+    t.check("idle distant bush is byte-stable across explicit renders", ghost_first == ghost_second)
+    # Put the control in the audited central bush before painting it. The old
+    # control used the decorative top strip after the hidden-state check, where
+    # the full-map crop could legitimately contain no radial pixels.
+    radial_pose = pg.evaluate("()=>{const pose=Game.pose({col:26,row:22,moving:false});window.__radialControl=true;Arena.drawOccupiedBushTreatment=ctx=>{ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#10101a';ctx.beginPath();ctx.arc(Player.x,Player.y,72,0,7);ctx.fill();ctx.restore()};Game.renderNow();return pose}")
+    radial_box=[radial_pose['screenX']-90,radial_pose['screenY']-90,180,180]
     radial_far=pg.evaluate(pixels, radial_box)
     pg.evaluate("window.__radialControl=false; Arena.drawOccupiedBushTreatment=window.__realBushTreatment; Game.renderNow()")
     radial_base=pg.evaluate(pixels, radial_box)

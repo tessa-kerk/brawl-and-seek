@@ -24,7 +24,10 @@
     found: false, foundAt: null, hideSpot: null,
 
     reset() {
-      const s = Arena.spawn();
+      const raw = Arena.spawn();
+      const s = Arena.safeActorPosition?.(raw.x, raw.y, this.h)
+        || Arena.safeActorPosition?.(Arena.W / 2, Arena.H / 2, this.h)
+        || raw;
       this.x = s.x; this.y = s.y; this.vx = 0; this.vy = 0;
       this.still = 0; this.progress = 0; this.hidden = false;
       this.found = false; this.foundAt = null; this.hideSpot = null;

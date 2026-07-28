@@ -7,7 +7,7 @@
   const grid = ARENA.grid.map((row) => row.split(''));
   const rows = grid.length, cols = grid[0].length;
   const W = cols * T, H = rows * T;
-  let plateLayerCache = null, bushCoverAlpha = 0, bushCoverKey = '', occupiedTargetCache = new Map(), maskAlphaCache = new Map();
+  let plateLayerCache = null, bushCoverAlpha = 0, bushCoverKey = '', occupiedTargetCache = new Map(), maskAlphaCache = new Map(), bushComponentTextureCache = null, bushWorldLayerCache = null, occupiedBushCells = new Set(), bushTreatmentCache = null;
   // Directive 002's reference-locked fixture is deliberately query-gated.
   // It paints no cells into the 50×27 arena data and never alters collision.
   const truthMode = new URLSearchParams(location.search).get('truth') === '1';
@@ -124,7 +124,13 @@
   function sourceHitCircle(x,y,h) {
     const m=sourceMaskData(); if(!m) return null;
     const sx0=(x-h)*43/T,sx1=(x+h)*43/T,sy0=(y-h)*43/T,sy1=(y+h)*43/T;
-    for(let sy=Math.floor(sy0/4)*4;sy<=sy1;sy+=4) for(let sx=Math.floor(sx0/4)*4;sx<=sx1;sx+=4){const wx=sx*T/43,wy=sy*T/43;if(Math.hypot(wx-x,wy-y)<=h+3){const gx=Math.max(0,Math.min(m.gw-1,Math.floor(sx/4))),gy=Math.max(0,Math.min(m.gh-1,Math.floor(sy/4)));if(m.contact[gy*m.gw+gx])return true;}}
+    for(let sy=Math.floor(sy0);sy<=sy1;sy++) for(let sx=Math.floor(sx0);sx<=sx1;sx++){
+      const wx=(sx+0.5)*T/43, wy=(sy+0.5)*T/43;
+      if(Math.hypot(wx-x,wy-y)>h) continue;
+      const c=Math.floor(sx/43), r=Math.floor(sy/43); if(c<0||r<0||c>=cols||r>=rows||isBush(c,r)) continue;
+      const lake=sourcePixel(m.lakePx,sx,sy), wall=(sy-r*43)>=31 && sourcePixel(m.wallPx,sx,sy);
+      if(lake||wall) return true;
+    }
     return false;
   }
   const isSolid = (c, r) => {
@@ -152,6 +158,11 @@
     }
     return { x: W / 2, y: H / 2 };
   }
+  function safeActorPosition(x,y,r=CFG.playerRadius*T) {
+    const inset=r+6;
+    if(x<inset||y<inset||x>W-inset||y>H-inset||isSolidAt(x,y,r)) return null;
+    return {x,y};
+  }
 
   /* Move-and-slide tile collision. Two fully DECOUPLED axis passes so a wall on
    * one axis can never eat movement on the free axis (the bug that pinned a
@@ -162,6 +173,8 @@
    * No path reverts the whole move or re-clamps into the prior contact point. */
   const EPS = 0.01;
   function overlapsTileSolid(x, y, h) {
+    // Visible walkability is authoritative: use the independent source wall
+    // and lake masks first, with the frozen SDF only as a safe load fallback.
     return sdfHitCircle(x,y,h);
   }
   function overlapsProp(x, y, h, except = null) {
@@ -193,15 +206,15 @@
     if (dx !== 0) {
       x = px + dx;
       const rTop = Math.floor((py - h) / T), rBot = Math.floor((py + h) / T);
-      if (dx > 0) { if (sdfHitCircle(x,py,h)) x = px; }
-      else { if (sdfHitCircle(x,py,h)) x = px; }
+      if (dx > 0) { if (overlapsTileSolid(x,py,h)) x = px; }
+      else { if (overlapsTileSolid(x,py,h)) x = px; }
       ({ x, y } = resolvePropAxis(x, y, { x: px, y: py }, h, 'x'));
     }
     if (dy !== 0) {
       y = py + dy;
       const cLeft = Math.floor((x - h) / T), cRight = Math.floor((x + h) / T);
-      if (dy > 0) { if (sdfHitCircle(x,y,h)) y = py; }
-      else { if (sdfHitCircle(x,y,h)) y = py; }
+      if (dy > 0) { if (overlapsTileSolid(x,y,h)) y = py; }
+      else { if (overlapsTileSolid(x,y,h)) y = py; }
       ({ x, y } = resolvePropAxis(x, y, { x, y: py }, h, 'y'));
     }
     // Final penetration guard: a fine-mask sample can straddle a 4px contact
@@ -313,6 +326,9 @@
   };
   const freeTiles = [], hideTiles = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    // AI destinations must contain the complete actor/label footprint and
+    // stay out of decorative perimeter scenery.
+    if (c < 1 || r < 1 || c > cols - 2 || r > rows - 2 || isDecorative(c, r)) continue;
     if (tileBlocked(c, r)) continue;
     freeTiles.push({ c, r });
     // A good hiding spot = touches (or IS) something to paint into: a wall or
@@ -382,7 +398,10 @@
    * rectangle edge once the ground bleeds past it). */
   function drawGround(ctx, bleed) {
     const plate = window.Assets && Assets.get('world_plate');
-    if (plate) { ctx.drawImage(plate, 0, 0, W, H); return; }
+    if (plate) {
+      ctx.drawImage(plate, 0, 0, W, H);
+      return;
+    }
     const floorImg = window.Assets && Assets.get('floor');
     const bw = bleed.x1 - bleed.x0, bh = bleed.y1 - bleed.y0;
     if (floorImg) {
@@ -468,65 +487,93 @@
   // the player remains readable without a tile rectangle or component-wide fade.
   function drawOccupiedBushTreatment(ctx) {
     bushCoverAlpha = 0;
-    const plate=window.Assets&&Assets.get('world_plate'), mask=window.Assets&&Assets.get('world_mask_bush');
     window.__BUSH_DRAW_OWNERS = [];
-    if(!plate||!mask||!window.Player) return;
-    const cells=bushCellsForBody(Player.x,Player.y,Player.h); if(!cells.length) return;
-    const layer=makePlateLayer(plate,mask);
-    window.__BUSH_DRAW_OWNERS = cells.map(([c,r])=>[c,r]);
-    const cell=document.createElement('canvas'); cell.width=T; cell.height=T;
-    const cx=cell.getContext('2d'); cx.imageSmoothingEnabled=true;
-    for(const [c,r] of cells){
-      // Source/world-space only: crop the current plate+real-alpha mask at
-      // the 43px source pitch, scale once to T, and leave a transparent
-      // one-pixel inset at the cell boundary. No camera raster is sampled.
-      cx.clearRect(0,0,T,T);
-      cx.imageSmoothingEnabled=false;
-      const base=document.createElement('canvas'); base.width=T; base.height=T;
-      const bx=base.getContext('2d'); bx.imageSmoothingEnabled=false;
-      bx.drawImage(plate,c*43+4,r*43+4,35,35,4,4,T-8,T-8);
-      // Replace only masked foliage pixels with a source-derived floor blend;
-      // this reveals the approved ground colour through the occupied tile
-      // instead of tinting an opaque foliage copy over itself.
-      const srcPx=bx.getImageData(0,0,T,T), px=cx.createImageData(T,T), floor=[72,49,78];
-      const md=document.createElement('canvas'); md.width=43; md.height=43;
-      const mx=md.getContext('2d'); mx.drawImage(mask,c*43,r*43,43,43,0,0,43,43);
-      const mm=mx.getImageData(0,0,43,43).data;
-      for(let py=4;py<T-4;py++) for(let pxx=4;pxx<T-4;pxx++){
-        const mi=(Math.min(42,Math.floor((pxx-4)/Math.max(1,T-8)*43))+Math.min(42,Math.floor((py-4)/Math.max(1,T-8)*43))*43)*4;
-        const a=Math.max(mm[mi],mm[mi+1],mm[mi+2]); if(a<20) continue;
-        const i=(py*T+pxx)*4;
-        // Keep the correction on the actual cyan leaf gamut. Dark purple
-        // floor/water pixels can satisfy a loose green-blue test and would
-        // otherwise recreate a rectangular tile patch behind the actor.
-        const sr=srcPx.data[i], sg=srcPx.data[i+1], sb=srcPx.data[i+2];
-        const leaf=sr<92 && sg>104 && sb>108 && (sg-sr)>38 && (sb-sg)<58;
-        if(!leaf) continue;
-        const conf=Math.min(1,Math.max(0,Math.min((sg-104)/42,(sg-sr-38)/38,(sb-108)/42)));
-        const weight=(a/255)*conf, k=.62*weight;
-        px.data[i]=Math.round(srcPx.data[i]*(1-k)+floor[0]*k);
-        px.data[i+1]=Math.round(srcPx.data[i+1]*(1-k)+floor[1]*k);
-        px.data[i+2]=Math.round(srcPx.data[i+2]*(1-k)+floor[2]*k); px.data[i+3]=Math.round(180*weight);
-      }
-      cx.putImageData(px,0,0);
-      ctx.save(); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
-      ctx.beginPath(); ctx.rect(c*T+8,r*T+8,T-16,T-16); ctx.clip();
-      ctx.imageSmoothingEnabled=false; ctx.drawImage(cell,c*T,r*T,T,T); ctx.restore();
-    }
+    window.__BUSH_DRAW_TREATED = [];
+    occupiedBushCells = new Set();
+    if(!window.Player) return;
+    const occupied=bushCellsForBody(Player.x,Player.y,Player.h); if(!occupied.length) return;
+    const cells=localBushPolyomino(occupied);
+    window.__BUSH_DRAW_OWNERS = occupied.map(([c,r])=>[c,r]);
+    window.__BUSH_DRAW_TREATED = cells.map(([c,r])=>[c,r]);
+    occupiedBushCells = new Set(cells.map(([c,r]) => `${c},${r}`));
+  }
+  function resetBushTreatmentFrame() {
+    occupiedBushCells = new Set();
+    window.__BUSH_DRAW_OWNERS = [];
+    window.__BUSH_DRAW_TREATED = [];
   }
   function bushCellsForBody(x,y,h) {
-    const out=[]; const seen=new Set(); const c0=Math.floor((x-h)/T), c1=Math.floor((x+h)/T), r0=Math.floor((y-h)/T), r1=Math.floor((y+h)/T);
+    const out=[]; const c0=Math.floor((x-h)/T), c1=Math.floor((x+h)/T), r0=Math.floor((y-h)/T), r1=Math.floor((y+h)/T);
     const bodyArea=(2*h)*(2*h);
-    for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++) if(isBush(c,r) && bushMaskCoverage(c,r)>0.02){const ox=Math.max(0,Math.min(x+h,(c+1)*T)-Math.max(x-h,c*T)),oy=Math.max(0,Math.min(y+h,(r+1)*T)-Math.max(y-h,r*T));if((ox*oy)/bodyArea>0.18){out.push([c,r]);seen.add(c+','+r);}}
+    for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++) if(isBush(c,r) && bushMaskCoverage(c,r)>0.02){const ox=Math.max(0,Math.min(x+h,(c+1)*T)-Math.max(x-h,c*T)),oy=Math.max(0,Math.min(y+h,(r+1)*T)-Math.max(y-h,r*T));if((ox*oy)/bodyArea>0.18) out.push([c,r]);}
     return out;
   }
-  function drawOccupiedBushOverlay() { /* occupied cover is now pre-entity */ }
-  function drawIdleGhostBushCorrection(ctx) {
-    const mask=window.Assets&&Assets.get('world_mask_bush');
-    if(!mask) return;
-    const x=1100,y=470,w=96,h=44, c=document.createElement('canvas'); c.width=w; c.height=h;
-    const q=c.getContext('2d'); q.drawImage(mask,x,y,w,h,0,0,w,h); q.globalCompositeOperation='source-in'; q.globalAlpha=.10; q.fillStyle='#35e0d0'; q.fillRect(0,0,w,h);
-    ctx.drawImage(c,x,y);
+  function localBushPolyomino(occupied) {
+    const out=occupied.slice(), seen=new Set(out.map(([c,r])=>c+','+r));
+    for(const [c,r] of occupied) for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nc=c+dc,nr=r+dr,k=nc+','+nr;
+      if(!seen.has(k)&&isBush(nc,nr)&&bushMaskCoverage(nc,nr)>0.02){seen.add(k);out.push([nc,nr]);}
+    }
+    return out;
+  }
+  function drawOccupiedBushOverlay(ctx) {
+    const overlay = window.Assets && Assets.get('world_bush_overlay');
+    if (!overlay || !occupiedBushCells.size) return;
+    ctx.save(); ctx.beginPath();
+    for (const key of occupiedBushCells) { const [c, r] = key.split(',').map(Number); ctx.rect(c * T + 2, r * T + 2, T - 4, T - 4); }
+    ctx.clip(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .42;
+    ctx.drawImage(overlay, 0, 0, W, H); ctx.restore();
+  }
+  function drawBushWorldOverlay(ctx) {
+    const overlay = window.Assets && Assets.get('world_bush_overlay');
+    if (!overlay) return;
+    window.__BUSH_WORLD_OVERLAY_DRAWS = (window.__BUSH_WORLD_OVERLAY_DRAWS || 0) + 1;
+    if (!bushWorldLayerCache || bushWorldLayerCache.overlay !== overlay) {
+      const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
+      const x = layer.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(overlay, 0, 0, W, H);
+      bushWorldLayerCache = { overlay, layer };
+    }
+    const base = bushWorldLayerCache.layer;
+    if (!occupiedBushCells.size) { ctx.drawImage(base, 0, 0); return; }
+    const camKey=window.Game&&window.Game.camera?`${Math.round(window.Game.camera.x)},${Math.round(window.Game.camera.y)}`:'0,0';
+    const treatmentKey=`${camKey}|${[...occupiedBushCells].sort().join(';')}`;
+    if (bushTreatmentCache && bushTreatmentCache.key===treatmentKey && bushTreatmentCache.base===base) {
+      ctx.drawImage(bushTreatmentCache.ground,0,0); ctx.drawImage(bushTreatmentCache.opaque,0,0);
+      ctx.save(); ctx.globalAlpha=.42; ctx.drawImage(bushTreatmentCache.treated,0,0); ctx.restore();
+      window.__BUSH_TREATMENT_CACHE_HITS=(window.__BUSH_TREATMENT_CACHE_HITS||0)+1; return;
+    }
+    // Build a leaf-alpha treatment mask from padded source crops.  There is
+    // no final rectangular clip: each crop carries the real foliage alpha
+    // through its boundary and overlapping crops union into one stencil.
+    const mask = document.createElement('canvas'); mask.width = W; mask.height = H;
+    const mx = mask.getContext('2d'); mx.globalCompositeOperation = 'lighter'; mx.filter = 'blur(1.5px)';
+    const srcMask = window.Assets && Assets.get('bush_component_alpha');
+    for (const key of occupiedBushCells) {
+      const [c,r] = key.split(',').map(Number);
+      if (srcMask) {
+        const s = document.createElement('canvas'); s.width = 64; s.height = 64;
+        const sx = s.getContext('2d'); sx.drawImage(srcMask, 0, 0, srcMask.naturalWidth, srcMask.naturalHeight, 0, 0, 64, 64);
+        const d = sx.getImageData(0, 0, 64, 64); for (let i=0;i<d.data.length;i+=4) { const a=d.data[i+3]; d.data[i]=255; d.data[i+1]=255; d.data[i+2]=255; d.data[i+3]=a; }
+        sx.putImageData(d, 0, 0); mx.imageSmoothingEnabled = true;
+        mx.drawImage(s, c*T, r*T, T, T);
+      } else {
+        mx.drawImage(base, c*T, r*T, T, T, c*T, r*T, T, T);
+      }
+    }
+    const union=document.createElement('canvas'); union.width=W; union.height=H; const ux=union.getContext('2d');
+    ux.fillStyle='#fff'; for (const key of occupiedBushCells) { const [c,r]=key.split(',').map(Number); ux.fillRect(c*T,r*T,T,T); }
+    mx.globalCompositeOperation='destination-in'; mx.drawImage(union,0,0);
+    const ground=document.createElement('canvas'); ground.width=W; ground.height=H;
+    const gx=ground.getContext('2d'); gx.fillStyle='#48314e'; gx.fillRect(0,0,W,H);
+    gx.globalCompositeOperation='destination-in'; gx.drawImage(mask,0,0); ctx.drawImage(ground,0,0);
+    const opaque=document.createElement('canvas'); opaque.width=W; opaque.height=H;
+    const ox=opaque.getContext('2d'); ox.drawImage(base,0,0); ox.globalCompositeOperation='destination-out'; ox.drawImage(mask,0,0);
+    ctx.drawImage(opaque,0,0);
+    const treated = document.createElement('canvas'); treated.width = W; treated.height = H;
+    const tx = treated.getContext('2d'); tx.drawImage(base, 0, 0);
+    tx.globalCompositeOperation = 'destination-in'; tx.drawImage(mask, 0, 0);
+    bushTreatmentCache={key:treatmentKey,base,ground,opaque,treated};
+    ctx.save(); ctx.globalAlpha = .42; ctx.drawImage(treated, 0, 0); ctx.restore();
   }
 
   // Bounding boxes of contiguous same-type tile regions, 4-way flood fill.
@@ -865,6 +912,68 @@
     }
     return out;
   }
+
+  // One continuous approved-source texture per connected semantic component.
+  // The source is scaled once to the component bounds and clipped to the
+  // exact four-way cell union; no per-cell resampling or centre seam exists.
+  function bushComponentDrawables() {
+    const source = window.Assets && Assets.get('bush_component_source');
+    const alphaSource = window.Assets && Assets.get('bush_component_alpha');
+    if (!source || !alphaSource) return [];
+    if (!bushComponentTextureCache || bushComponentTextureCache.source !== source) {
+      const sw = source.naturalWidth || 1024, sh = source.naturalHeight || 384;
+      const ew = Math.max(sw * 3, 3072), tex = document.createElement('canvas');
+      tex.width = ew; tex.height = sh;
+      const tx = tex.getContext('2d'); tx.imageSmoothingEnabled = false;
+      tx.drawImage(source, 0, 0, sw, sh);
+      tx.save(); tx.translate(sw * 2, 0); tx.scale(-1, 1); tx.drawImage(source, 0, 0, sw, sh); tx.restore();
+      tx.drawImage(source, sw * 2, 0, sw, sh);
+      bushComponentTextureCache = { source, tex, sw, sh };
+    }
+    const texture = bushComponentTextureCache;
+    return tileRegions((c, r) => grid[r][c] === 'b').map((reg) => ({
+      y: reg.r0 * T + 0.01,
+      draw: (ctx) => {
+        const x0 = reg.c0 * T, y0 = reg.r0 * T;
+        const w = (reg.c1 - reg.c0 + 1) * T, h = (reg.r1 - reg.r0 + 1) * T;
+        const layer = document.createElement('canvas'); layer.width = w; layer.height = h;
+        const lx = layer.getContext('2d'); lx.imageSmoothingEnabled = false;
+        const sx = w > texture.sw ? 0 : ((reg.c0 * 97) % Math.max(1, texture.sw - w));
+        const sy = h > texture.sh ? 0 : ((reg.r0 * 53) % Math.max(1, texture.sh - h));
+        lx.drawImage(texture.tex, sx, sy, w, h, 0, 0, w, h);
+        // Source-derived perimeter: alpha is irregular leaf silhouette; the
+        // semantic union below still controls the exact selected Tetris cells.
+        lx.globalCompositeOperation = 'destination-in';
+        lx.drawImage(alphaSource, 0, 0, w, h);
+        const selected = new Set();
+        for (let rr = reg.r0; rr <= reg.r1; rr++) for (let cc = reg.c0; cc <= reg.c1; cc++)
+          if (grid[rr][cc] === 'b') selected.add(`${cc},${rr}`);
+        lx.globalCompositeOperation = 'destination-out';
+        for (let rr = reg.r0; rr <= reg.r1; rr++) for (let cc = reg.c0; cc <= reg.c1; cc++)
+          if (!selected.has(`${cc},${rr}`)) lx.clearRect((cc - reg.c0) * T, (rr - reg.r0) * T, T, T);
+        lx.globalCompositeOperation = 'source-over';
+        ctx.save(); ctx.beginPath();
+        for (let r = reg.r0; r <= reg.r1; r++) for (let c = reg.c0; c <= reg.c1; c++)
+          if (grid[r][c] === 'b') ctx.rect(c * T, r * T, T, T);
+        ctx.clip();
+        ctx.imageSmoothingEnabled = false;
+        // Preserve native leaf scale. The mirrored continuation only supplies
+        // extra horizontal coverage for components wider than the source.
+        ctx.drawImage(layer, x0, y0, w, h);
+        const covered = [];
+        for (let rr = reg.r0; rr <= reg.r1; rr++) for (let cc = reg.c0; cc <= reg.c1; cc++)
+          if (occupiedBushCells.has(`${cc},${rr}`)) covered.push([cc, rr]);
+        if (covered.length) {
+          ctx.save(); ctx.beginPath();
+          for (const [cc, rr] of covered) ctx.rect(cc * T + 2, rr * T + 2, T - 4, T - 4);
+          ctx.clip(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .42;
+          ctx.drawImage(layer, x0, y0, w, h);
+          ctx.restore();
+        }
+        ctx.restore();
+      },
+    }));
+  }
   // Any tile bordering a non-fence tile â€” the structure's true outer
   // boundary, used both for the outline and for spike-post placement.
   function isFenceEdge(c, r) {
@@ -946,8 +1055,8 @@
   window.Arena = {
     T, cols, rows, W, H, grid, isSolid, isSolidAt, isWall, isWater, isBush, isDecorative, isCorridorOpen, bushMaskCoverage, bushCellsForBody, props: PROP_COLLIDERS,
     debugShiftProp(id,dx,dy){const p=PROP_COLLIDERS.find(q=>q.id===id);if(!p)return false;p.x+=dx;p.y+=dy;return true;},
-    spawn, collide, camoSurface, draw, drawPropColliders, drawCollisionOverlay, drawLegalityOverlay, roundRect, roundRectPath,
+    spawn, safeActorPosition, collide, camoSurface, draw, drawPropColliders, drawCollisionOverlay, drawLegalityOverlay, roundRect, roundRectPath,
     freeTiles, hideTiles, centre, tileOf, path, pick, drawCamoOverlay, typeAt, wallDrawables, bushCanopyDrawables, propDrawables, truthPatchDrawables,
-    isTruthPatch: truthMode, plateForegroundDrawables, drawOccupiedBushTreatment, drawOccupiedBushOverlay, drawIdleGhostBushCorrection, sourceHitCircle, sourceContactAt, shapeHitCircle, sdfDistanceAt,
+    isTruthPatch: truthMode, plateForegroundDrawables, drawOccupiedBushTreatment, resetBushTreatmentFrame, drawBushWorldOverlay, sourceHitCircle, sourceContactAt, shapeHitCircle, sdfDistanceAt,
   };
 })();

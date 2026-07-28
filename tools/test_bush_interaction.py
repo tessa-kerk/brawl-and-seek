@@ -9,7 +9,7 @@ from _harness import game, Tally
 
 # Hand-audited live-grid cells: (6,1) is bush, (4,4) is floor, (4,5) wall,
 # (4,4)/(4,5) prove wall solidity and (0,1) is a separate bush cluster.
-BUSH = (26, 22); FLOOR = (4, 5); WALL = (11, 5); WATER = (5, 5)
+BUSH = (26, 22); FLOOR = (4, 5); WALL = (12, 5); WATER = (5, 5)
 # Lower-screen live bush cells keep this oracle out of HUD pixels. (18,7) is
 # occupied; (18,8) and (13,7) are hand-audited unoccupied comparison cells.
 RUFFLE_BUSH = (26, 22); ADJACENT_BUSH = (22, 17); INACTIVE_BUSH = (13, 7)
@@ -136,6 +136,9 @@ with game(width=1300, height=800) as (pg, errs):
     comp_occ = [pg.evaluate(pixels,b) for b in comp_boxes]
     comp_d = [mean_abs(a,b) for a,b in zip(comp_occ,comp_idle)]
     print(f"  component_deltas={comp_d}")
+    owners = pg.evaluate("window.__BUSH_DRAW_OWNERS || []")
+    print(f"  bush_draw_owners={owners}")
+    t.check("occupied treatment draw ownership is footprint-only", owners == [[26,22]])
     # Source-derived tolerance: ratio of audited raw-mask coverage in the four
     # cells, printed so the threshold is tied to the immutable mask rather than
     # tuned to this implementation's output.
@@ -183,13 +186,14 @@ with game(width=1300, height=800) as (pg, errs):
     pg.evaluate("Game.pose({col:6,row:1,moving:true,vx:90})")
     broken = pg.evaluate("({hidden:Player.hidden,progress:Player.progress})")
     t.check("still bush retains paint-in hidden state; movement breaks it", hidden['hidden'] and hidden['progress'] == 1 and not broken['hidden'] and broken['progress'] == 0)
-    # Ghost patch negative control in the hand-audited source region.
+    # A fixed distant-bush correction is forbidden: it caused the translucent
+    # bush Tessa saw while the player was nowhere near that tile.
     ghost_box = pg.evaluate("([x,y,w,h])=>{const s=Game.scale,o=Game.off;return [x*s+o.x,y*s+o.y,w*s,h*s]}",[1100,470,96,44])
     ghost_on = pg.evaluate(pixels, ghost_box)
     pg.evaluate("window.__realGhost=Arena.drawIdleGhostBushCorrection; Arena.drawIdleGhostBushCorrection=()=>{}; Game.renderNow()")
     ghost_off = pg.evaluate(pixels, ghost_box)
     print(f"  ghost_delta={mean_abs(ghost_on,ghost_off):.4f}")
-    t.check("removing ghost correction fails ghost-tolerance control", mean_abs(ghost_on,ghost_off) > 0.1)
+    t.check("no fixed distant-bush correction changes an unoccupied tile", mean_abs(ghost_on,ghost_off) < 0.01)
     pg.evaluate("window.__radialControl=true; Arena.drawOccupiedBushTreatment=ctx=>{ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#10101a';ctx.beginPath();ctx.arc(Player.x,Player.y,72,0,7);ctx.fill();ctx.restore()}; Game.renderNow()")
     radial_box=[0,0,844,390]
     radial_far=pg.evaluate(pixels, radial_box)

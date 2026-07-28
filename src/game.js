@@ -138,9 +138,10 @@
       x1: (cssW - offX) / scale, y1: (cssH - offY) / scale,
     };
     Arena.draw(ctx, tSec, bleed);                    // ground layer: full-bleed floor, then bush, water (flat, always first)
-    if (window.Assets && Assets.get('world_plate') && Arena.drawIdleGhostBushCorrection) Arena.drawIdleGhostBushCorrection(ctx);
-    if (window.Assets && Assets.get('world_plate') && Arena.drawOccupiedBushTreatment) Arena.drawOccupiedBushTreatment(ctx);
     FX.draw(ctx);
+    if (maker) Arena.drawCamoOverlay(ctx);
+    if (window.Assets && Assets.get('world_plate') && Arena.drawOccupiedBushTreatment) Arena.drawOccupiedBushTreatment(ctx);
+    if (maker) Arena.drawCamoOverlay(ctx);
 
     // Camera-tilt draw order (engineering pass, 18-07-2026): walls and
     // entities are merged into ONE list, sorted by ground-contact Y, and
@@ -158,7 +159,6 @@
     drawables.push({ y: Player.y + Player.r, draw: (c) => Render.drawPlayer(c, tSec) });
     drawables.sort((a, b) => a.y - b.y);
     for (const d of drawables) d.draw(ctx);
-    if (window.Assets && Assets.get('world_plate') && Arena.drawOccupiedBushOverlay) Arena.drawOccupiedBushOverlay(ctx);
     if (window.Debug && Debug.on) { Arena.drawCollisionOverlay(ctx); Arena.drawPropColliders(ctx); }
 
     // Map Maker's "which surfaces camouflage you" scrim (M3, signed off) now
@@ -166,7 +166,6 @@
     // entities ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â those two are merged now, so a clean split isn't possible.
     // Flagged consequence, not silent: the low-alpha scrim can lightly tint
     // entities in the maker sandbox too; it never appears in the Event view.
-    if (maker) Arena.drawCamoOverlay(ctx);
     Tags.draw(ctx);
     if (!maker) Reveal.frame(ctx, tSec);           // dim + reveal markers when over
 
@@ -269,6 +268,10 @@
 
   // ---- loop --------------------------------------------------------------
   function frame(now) {
+    // Paused mode is a deterministic capture state: explicit Game.renderNow()
+    // and Game.pose() calls own the next frame, while the RAF heartbeat stays
+    // idle. This prevents background paints from racing fixed-crop oracles.
+    if (STATE.paused) { requestAnimationFrame(frame); return; }
     if (!last) last = now;
     let dt = (now - last) / 1000; last = now;
     if (dt > 0.05) dt = 0.05;
@@ -289,7 +292,9 @@
   function start() {
     stage = document.getElementById('stage');
     canvas = document.getElementById('game');
-    ctx = canvas.getContext('2d');
+    try { ctx = canvas.getContext('2d', { willReadFrequently: true }); }
+    catch (e) { ctx = canvas.getContext('2d'); }
+    if (!ctx) ctx = canvas.getContext('2d');
     elHint = document.getElementById('hint');
     elStatus = document.getElementById('status');
     elStatusLabel = document.getElementById('status-label');
@@ -333,12 +338,17 @@
   }
 
   function boot() {
-    if (document.fonts && document.fonts.load) {
-      Promise.race([
+    const fonts = (document.fonts && document.fonts.load)
+      ? Promise.race([
         Promise.all([document.fonts.load("400 20px 'Lilita One'"), document.fonts.ready]),
         new Promise((r) => setTimeout(r, 1200)),
-      ]).then(start);
-    } else start();
+      ])
+      : Promise.resolve();
+    const assets = window.Assets?.ready || Promise.resolve({ ok: true });
+    Promise.all([fonts, assets]).then(([, state]) => {
+      if (state && state.ok === false) console.warn('Some approved art failed to decode; using safe fallback.', state.failed);
+      start();
+    });
   }
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot);
   else boot();

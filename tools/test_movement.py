@@ -11,7 +11,7 @@ with game(width=1000, height=700) as (pg, errs):
     # Art pass (18-07-2026, THIRD map — Acid Lakes top-left corner): row5 is a
     # clean floor run from col3 to col9 (the pool's second lobe sits at cols0-2
     # of this row only), so col3,row5 has plenty of clear runway rightward.
-    pg.evaluate("Game.pose({col:3,row:5,progress:0}); Game.resume()")
+    pg.evaluate("Game.pose({col:3,row:4,progress:0}); Game.resume()")
     x0 = pg.evaluate("Player.x")
     pg.keyboard.down("d"); pg.wait_for_timeout(350); pg.keyboard.up("d")
     t.check(f"keyboard moves ({pg.evaluate('Player.x') - x0:.0f}px)", pg.evaluate("Player.x") - x0 > 30)

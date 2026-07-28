@@ -9,5 +9,16 @@ with game(width=1300, height=1365) as (pg, errs):
     t.check('fine-pointer desktop does not rotate', info['coarse'] is False and info['hover'] is True and info['rot'] is False and info['css'].startswith('matrix(1, 0, 0, 1'))
     t.check('tall desktop stage is centred at audited landscape ratio', abs(info['r']['w']/info['r']['h']-ratio)<.01 and abs(info['r']['x'])<1 and abs(info['r']['y']-(1365-info['r']['h'])/2)<1)
     t.check('tall desktop has no document overflow', info['overflow']==[1300,1365])
-    t.check('desktop stage owns upright controls', pg.evaluate("getComputedStyle(document.getElementById('hint')).display!='none' && document.querySelector('.stamp').innerText.includes('V50')"))
+    t.check(
+        'desktop stage owns upright WASD controls',
+        pg.evaluate(
+            "(()=>{const h=document.getElementById('hint');"
+            "return getComputedStyle(h).display!='none' && /WASD/i.test(h.textContent)"
+            " && document.querySelector('.stamp').innerText.trim().length>0})()"
+        ),
+    )
+    pg.evaluate("Game.pose({col:3,row:4,progress:0}); Game.resume()")
+    x0 = pg.evaluate("Player.x")
+    pg.keyboard.down("d"); pg.wait_for_timeout(350); pg.keyboard.up("d")
+    t.check('desktop WASD input moves the live player', pg.evaluate("Player.x") - x0 > 30)
     t.finish('desktop orientation', errs)

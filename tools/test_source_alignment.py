@@ -7,7 +7,7 @@ import math, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from _harness import game, Tally
 
-AUDIT_OPEN = [(28, 8), (26, 11), (27, 8)]
+AUDIT_OPEN = [(28, 8), (30, 10), (27, 8)]
 AUDIT_WATER = [(24, 11), (25, 11), (26, 11)]
 with game(width=844, height=390) as (pg, errs):
     t = Tally()

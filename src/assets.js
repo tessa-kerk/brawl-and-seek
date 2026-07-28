@@ -1,16 +1,43 @@
 /* Approved public-runtime asset preloader. */
 (function () {
   const specs = {
-    world_plate: 'assets/world/d003-world-plate-approved.png',
+    world_plate: 'assets/world/v55-derived-fossil-plate.png',
+    world_plate_source: 'assets/world/d003-world-plate-approved.png',
     world_mask_wall: 'assets/world/d003-mask-wall.png',
+    world_mask_lake: 'assets/world/d003-mask-lake.png',
+    world_collision_sdf: 'assets/world/v54-d016-collision-sdf.png',
     world_mask_bush: 'assets/world/d003-mask-bush.png',
+      bones_skull: 'assets/world/v53b-fossil-skull.png',
+      bones_ribs: 'assets/world/v53b-fossil-ribs.png',
+      bones_pair: 'assets/world/v53b-fossil-bone-pair.png',
+      bones_single: 'assets/world/v53b-fossil-single-bone.png',
     tag_icon: 'assets/ui/tag_icon.png',
     camo_icon: 'assets/ui/camo_icon.png',
   };
   const imgs = {};
-  for (const k in specs) { const im = new Image(); im.decoding = 'async'; im.src = specs[k]; imgs[k] = im; }
+  const settled = [];
+  for (const k in specs) {
+    const im = new Image(); im.decoding = 'async';
+    settled.push(new Promise((resolve) => {
+      const done = (ok) => resolve({ key: k, ok });
+      im.onload = () => { const decoded = im.decode ? im.decode() : Promise.resolve(); decoded.then(() => done(true), () => done(true)); };
+      im.onerror = () => done(false);
+    }));
+    im.src = specs[k]; imgs[k] = im;
+  }
+  let atomicReady = false, atomicFailed = [];
+  const ready = Promise.all(settled).then((states) => {
+    atomicFailed = states.filter((s) => !s.ok).map((s) => s.key);
+    atomicReady = atomicFailed.length === 0;
+    return { ok: atomicReady, failed: atomicFailed.slice() };
+  });
   window.Assets = {
-    get(k) { const i = imgs[k]; return (i && i.complete && i.naturalWidth > 0) ? i : null; },
+    get(k) {
+      if (!atomicReady) return null;
+      const i = imgs[k]; return (i && i.complete && i.naturalWidth > 0) ? i : null;
+    },
+    ready,
+    status() { return { ready: atomicReady, failed: atomicFailed.slice() }; },
     raw: imgs,
   };
 })();

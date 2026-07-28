@@ -4,7 +4,7 @@
 - PM independently reproduced bush interaction 32/32, collision 5/5, the exact owner route 4/4, replay camera 6/6 and ten 180-second bot matches 6/6 in system Chrome. Five fresh focused runs and two complete 21-suite regressions are green.
 - PM sequentially OpenCV-decoded the final bush route at 451/451 frames, both 24.12-second bot-boundary recordings at 603/603 frames each, and the 19.00-second replay recording at 475/475 frames. Full-resolution stills and all motion contact sheets pass the locked brief.
 - Build-order Step 1 is accepted locally. Spend remains approximately US$8.33–US$8.61; Directive 022 used no Gemini calls or generation. README polish remains deferred until the final launch build.
-- The GitHub repository remains private and unpushed. Tessa authorised replacement of the rejected Sites receipt with this accepted owner-only playtest; deployment is the remaining hand-off action.
+- Owner-only Sites version 2 is live at `https://brawl-and-seek-playtest.kerkpercy.chatgpt.site`. PM verified the deployed results screen and a real Play again transition back to full-size follow play in system Chrome. Access remains custom and limited to `kerkpercy@gmail.com`, with no public or group access. The GitHub repository remains private and unpushed.
 
 ## SUPERSEDED — STEP 1 ACCEPTED (29/07/2026)
 

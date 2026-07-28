@@ -1,3 +1,12 @@
+## CURRENT STATE — STEP 1 ACCEPTED (29-07-2026)
+
+- PM independently accepted build-order Step 1 after reproducing the final V55 mechanics and visual gates in system Chrome and OpenCV. The accepted motion is `v55-d021f-final-route.webm`: 469/469 frames decode at 25 fps, with a clean outside hold, local leaf-shaped bush translucency, clean restoration and sustained re-entry.
+- Five fresh focused bush processes pass 28/28 identically and two fresh complete regressions each pass all 18 suites. Collision, movement, desktop/mobile presentation, prop blocking, walkable fossils, bot bounds and loading/end-state presentation are green under the frozen gates.
+- Final full-resolution crop review confirms the former broad fossil halos and failed fence-top repair artefacts are absent. The remaining narrow blue fossil edge is the sprite highlight/shadow visible in the approved source, not a keyed background fringe.
+- Accepted source is committed locally as `1e4ca669ed91fe70b7944a4ec521dda95ecc166c`. The GitHub repository remains private and has not been pushed.
+- Owner-only playtest version 1 was published on 29/07/2026 at `https://brawl-and-seek-playtest.kerkpercy.chatgpt.site`. Sites access is custom, restricted to `kerkpercy@gmail.com`, with no public or group access. The production route correctly requires ChatGPT sign-in.
+- Spend remains approximately US$8.33–US$8.61. Step 2 must not start until Tessa has tested the accepted private build or explicitly directs otherwise.
+
 ## DIRECTIVE 020A OPEN — clean immutable Phase 1 evidence recapture (28-07-2026)
 
 - PM independently accepts the collision implementation: build 6/6, collision 5/5, device 7/7, source 7/7 and movement 6/6.

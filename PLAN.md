@@ -1,10 +1,10 @@
-## CURRENT STATE — STEP 1 ACCEPTED AFTER OWNER PLAYTEST CORRECTION (29/07/2026)
+## CURRENT STATE — STEP 1 REOPENED: DIRECTIVE 023 BUSH REGRESSION (29/07/2026)
 
-- Directive 022 closes every defect reproduced from Tessa's 1,534-frame owner recording: bushes now use clean full-world leaf art and a local connected Tetris translucency treatment; the complete brawler fades in foliage; distant bushes restore exactly; the reported grass route is walkable; every prop/wall/lake collision remains valid; bots stay within the playable map; and Play again restores the original desktop/phone follow camera.
-- PM independently reproduced bush interaction 32/32, collision 5/5, the exact owner route 4/4, replay camera 6/6 and ten 180-second bot matches 6/6 in system Chrome. Five fresh focused runs and two complete 21-suite regressions are green.
-- PM sequentially OpenCV-decoded the final bush route at 451/451 frames, both 24.12-second bot-boundary recordings at 603/603 frames each, and the 19.00-second replay recording at 475/475 frames. Full-resolution stills and all motion contact sheets pass the locked brief.
-- Build-order Step 1 is accepted locally. Spend remains approximately US$8.33–US$8.61; Directive 022 used no Gemini calls or generation. README polish remains deferred until the final launch build.
-- Owner-only Sites version 2 is live at `https://brawl-and-seek-playtest.kerkpercy.chatgpt.site`. PM verified the deployed results screen and a real Play again transition back to full-size follow play in system Chrome. Access remains custom and limited to `kerkpercy@gmail.com`, with no public or group access. Clean commits `d2c4049` and `70380fa` are pushed to the private GitHub branch `release/v43-public-candidate`; `main` remains unchanged pending Tessa's physical playtest.
+- Tessa's physical review supersedes Directive 022 acceptance. PM reproduced the private Sites build in real system Chrome: the Directive 022 full-world bush texture is drawn over bushes already baked into the approved V55 plate, creating duplicate background foliage, oversized low-quality leaves and visible seams/fringes.
+- Independent review traced the regression to `world_bush_overlay` and `drawBushWorldOverlay()`. The local treatment also uses rectangular 64×64 stencils, while `drawNormal()` resets player opacity partway through the character, so neither the bushes nor complete-brawler translucency match the Acid Lakes reference.
+- Directive 023 abandons the full-world replacement strategy. It preserves collision, bot bounds, replay camera and other accepted fixes, restores the approved plate as the sole idle bush source, then rebuilds only the local connected Tetris-shaped fade from the plate's native leaf mask.
+- PM OpenCV-extracted the canonical 107.5–112.3-second Acid Lakes sequence and added an independent idle-equality, local-leaf-mask and complete-player-opacity gate. Step 2 remains blocked until the matched still/motion gate and Tessa's next physical playtest pass.
+- Owner-only Sites version 2 remains online only as the rejected receipt. No new deployment or publication is authorised. GitHub remains private; `main` remains unchanged. Directive 023 spend is US$0 and cumulative Gemini spend remains approximately US$8.33–US$8.61.
 
 ## SUPERSEDED — STEP 1 ACCEPTED (29/07/2026)
 

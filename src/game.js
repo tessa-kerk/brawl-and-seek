@@ -137,12 +137,10 @@
       x0: -offX / scale, y0: -offY / scale,
       x1: (cssW - offX) / scale, y1: (cssH - offY) / scale,
     };
-    Arena.draw(ctx, tSec, bleed);                    // ground layer: full-bleed floor, then bush, water (flat, always first)
-    FX.draw(ctx);
-    if (maker) Arena.drawCamoOverlay(ctx);
     if (window.Assets && Assets.get('world_plate') && Arena.resetBushTreatmentFrame) Arena.resetBushTreatmentFrame();
     if (window.Assets && Assets.get('world_plate') && Arena.drawOccupiedBushTreatment) Arena.drawOccupiedBushTreatment(ctx);
-    if (window.Assets && Assets.get('world_bush_overlay') && Arena.drawBushWorldOverlay) Arena.drawBushWorldOverlay(ctx);
+    Arena.draw(ctx, tSec, bleed);                    // atomic native world canvas is the sole ground source
+    FX.draw(ctx);
     if (maker) Arena.drawCamoOverlay(ctx);
 
     // Camera-tilt draw order (engineering pass, 18-07-2026): walls and

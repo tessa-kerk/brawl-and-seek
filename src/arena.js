@@ -399,7 +399,7 @@
   function drawGround(ctx, bleed) {
     const plate = window.Assets && Assets.get('world_plate');
     if (plate) {
-      ctx.drawImage(plate, 0, 0, W, H);
+      drawAtomicWorld(ctx);
       return;
     }
     const floorImg = window.Assets && Assets.get('floor');
@@ -490,8 +490,9 @@
     window.__BUSH_DRAW_OWNERS = [];
     window.__BUSH_DRAW_TREATED = [];
     occupiedBushCells = new Set();
-    if(!window.Player) return;
-    const occupied=bushCellsForBody(Player.x,Player.y,Player.h); if(!occupied.length) return;
+    if(!window.Player){ bushTreatmentTarget=0; return; }
+    const occupied=bushCellsForBody(Player.x,Player.y,Player.h); if(!occupied.length){ bushTreatmentTarget=0; return; }
+    bushTreatmentTarget=1;
     const cells=localBushPolyomino(occupied);
     window.__BUSH_DRAW_OWNERS = occupied.map(([c,r])=>[c,r]);
     window.__BUSH_DRAW_TREATED = cells.map(([c,r])=>[c,r]);
@@ -516,14 +517,53 @@
     }
     return out;
   }
-  function drawOccupiedBushOverlay(ctx) {
-    const overlay = window.Assets && Assets.get('world_bush_overlay');
-    if (!overlay || !occupiedBushCells.size) return;
-    ctx.save(); ctx.beginPath();
-    for (const key of occupiedBushCells) { const [c, r] = key.split(',').map(Number); ctx.rect(c * T + 2, r * T + 2, T - 4, T - 4); }
-    ctx.clip(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .42;
-    ctx.drawImage(overlay, 0, 0, W, H); ctx.restore();
+  let bushNativeCache = null;
+  let bushTreatmentAlpha = 0;
+  let bushTreatmentTarget = 0;
+  let bushTreatmentClock = 0;
+  function advanceBushTreatment() {
+    const now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (!bushTreatmentClock) bushTreatmentClock = now;
+    const dt = Math.min(0.1, Math.max(0, (now - bushTreatmentClock) / 1000));
+    bushTreatmentClock = now;
+    const target = bushTreatmentTarget ? .58 : 0;
+    const step = Math.min(.12, dt * 2.4);
+    if (bushTreatmentAlpha < target) bushTreatmentAlpha = Math.min(target, bushTreatmentAlpha + step);
+    else if (bushTreatmentAlpha > target) bushTreatmentAlpha = Math.max(target, bushTreatmentAlpha - step);
   }
+  function drawAtomicWorld(ctx) {
+    const plate = window.Assets && Assets.get('world_plate');
+    const baseImg = window.Assets && Assets.get('world_d025_bush_base');
+    const foregroundImg = window.Assets && Assets.get('world_d025_bush_foreground');
+    const leafMask = window.Assets && Assets.get('world_d025_leaf_mask');
+    advanceBushTreatment();
+    if (!plate || !baseImg || !foregroundImg || !leafMask) return;
+    if (window.__D025_DISABLE_ATOMIC) { ctx.drawImage(plate,0,0,W,H); return; }
+    if (!occupiedBushCells.size) { ctx.drawImage(plate,0,0,W,H); return; }
+    const key=[...occupiedBushCells].sort().join(';')+'|'+Math.round(bushTreatmentAlpha*100);
+    if (!bushNativeCache || bushNativeCache.key!==key || bushNativeCache.plate!==plate) {
+      const nw=plate.naturalWidth, nh=plate.naturalHeight, ST=43;
+      const mask=document.createElement('canvas'); mask.width=nw; mask.height=nh;
+      const mx=mask.getContext('2d'); mx.imageSmoothingEnabled=false;
+      const semantic=document.createElement('canvas'); semantic.width=nw; semantic.height=nh; const sx=semantic.getContext('2d'); sx.fillStyle='#fff';
+      for(const k of occupiedBushCells){const [c,r]=k.split(',').map(Number); sx.fillRect(c*ST,r*ST,ST,ST);}
+      // Start from the real leaf-alpha foreground, then intersect it with the
+      // selected semantic union. This avoids any opaque cell interior becoming
+      // a square treatment patch while retaining the registered mask as the
+      // source of the foreground asset itself.
+      mx.drawImage(foregroundImg,0,0,nw,nh); mx.globalCompositeOperation='destination-in'; mx.drawImage(semantic,0,0);
+      const final=document.createElement('canvas'); final.width=nw; final.height=nh; const fx=final.getContext('2d'); fx.drawImage(plate,0,0);
+      const layer=document.createElement('canvas'); layer.width=nw; layer.height=nh; const lx=layer.getContext('2d'); lx.drawImage(foregroundImg,0,0); lx.globalCompositeOperation='destination-in'; lx.drawImage(mask,0,0);
+      const ground=document.createElement('canvas'); ground.width=nw; ground.height=nh; const gx=ground.getContext('2d'); gx.drawImage(baseImg,0,0); gx.globalCompositeOperation='destination-in'; gx.drawImage(mask,0,0);
+      const md=mx.getImageData(0,0,nw,nh).data, gd=gx.getImageData(0,0,nw,nh), ld=lx.getImageData(0,0,nw,nh), selected=new Set(occupiedBushCells), band=8;
+      for(let y=0;y<nh;y++) for(let x=0;x<nw;x++) { const i=(y*nw+x)*4, a=md[i+3]; if(!a) continue; const c=Math.floor(x/ST), r=Math.floor(y/ST); let edge=999; if(!selected.has(`${c-1},${r}`)) edge=Math.min(edge,x-c*ST); if(!selected.has(`${c+1},${r}`)) edge=Math.min(edge,(c+1)*ST-1-x); if(!selected.has(`${c},${r-1}`)) edge=Math.min(edge,y-r*ST); if(!selected.has(`${c},${r+1}`)) edge=Math.min(edge,(r+1)*ST-1-y); const q=edge===999?0:Math.min(1,Math.max(0,edge/band)); const smooth=q*q*(3-2*q); const eff=bushTreatmentAlpha+(1-bushTreatmentAlpha)*(1-smooth); gd.data[i+3]=Math.round(a*(1-eff)); ld.data[i+3]=Math.round(a*eff); }
+      gx.putImageData(gd,0,0); lx.putImageData(ld,0,0); fx.drawImage(ground,0,0); fx.drawImage(layer,0,0);
+      bushNativeCache={key,plate,final};
+      window.__D025_DEBUG={mask,ground,layer,final,alpha:bushTreatmentAlpha};
+    }
+    ctx.drawImage(bushNativeCache.final,0,0,W,H);
+  }
+  function drawOccupiedBushOverlay(ctx) { drawAtomicWorld(ctx); }
   function drawBushWorldOverlay(ctx) {
     const overlay = window.Assets && Assets.get('world_bush_overlay');
     if (!overlay) return;
@@ -1057,6 +1097,6 @@
     debugShiftProp(id,dx,dy){const p=PROP_COLLIDERS.find(q=>q.id===id);if(!p)return false;p.x+=dx;p.y+=dy;return true;},
     spawn, safeActorPosition, collide, camoSurface, draw, drawPropColliders, drawCollisionOverlay, drawLegalityOverlay, roundRect, roundRectPath,
     freeTiles, hideTiles, centre, tileOf, path, pick, drawCamoOverlay, typeAt, wallDrawables, bushCanopyDrawables, propDrawables, truthPatchDrawables,
-    isTruthPatch: truthMode, plateForegroundDrawables, drawOccupiedBushTreatment, resetBushTreatmentFrame, drawBushWorldOverlay, sourceHitCircle, sourceContactAt, shapeHitCircle, sdfDistanceAt,
+    isTruthPatch: truthMode, plateForegroundDrawables, drawOccupiedBushTreatment, resetBushTreatmentFrame, drawOccupiedBushOverlay, sourceHitCircle, sourceContactAt, shapeHitCircle, sdfDistanceAt,
   };
 })();

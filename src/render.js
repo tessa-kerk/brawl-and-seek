@@ -13,6 +13,7 @@
   }
 
   function drawNormal(ctx, cx, cy, r, facing, col, opts = {}) {
+    const baseAlpha = ctx.globalAlpha;
     ctx.fillStyle = col.dark;
     ctx.beginPath(); ctx.ellipse(cx - r * 0.45, cy + r * 0.92, r * 0.34, r * 0.24, 0, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.ellipse(cx + r * 0.45, cy + r * 0.92, r * 0.34, r * 0.24, 0, 0, 7); ctx.fill();
@@ -20,9 +21,9 @@
     g.addColorStop(0, col.light); g.addColorStop(1, col.body);
     bodyPath(ctx, cx, cy, r); ctx.fillStyle = g; ctx.fill();
     ctx.lineWidth = r * 0.17; ctx.strokeStyle = P.ink; ctx.stroke();
-    ctx.globalAlpha = 0.5; ctx.fillStyle = '#FFF0B0';
+    ctx.globalAlpha = baseAlpha * 0.5; ctx.fillStyle = '#FFF0B0';
     ctx.beginPath(); ctx.ellipse(cx - r * 0.42, cy - r * 0.5, r * 0.32, r * 0.42, -0.4, 0, 7); ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = baseAlpha;
     const ex = facing * r * 0.16;
     for (const s of [-1, 1]) {
       ctx.fillStyle = P.chalk;
@@ -37,11 +38,12 @@
   }
 
   function drawCamo(ctx, cx, cy, r, color, extraAlpha) {
-    ctx.globalAlpha = CFG.camoAlpha * extraAlpha;
+    const baseAlpha = ctx.globalAlpha;
+    ctx.globalAlpha = baseAlpha * CFG.camoAlpha * extraAlpha;
     bodyPath(ctx, cx, cy, r); ctx.fillStyle = color; ctx.fill();
-    ctx.globalAlpha = CFG.camoAlpha * extraAlpha * 1.3;
+    ctx.globalAlpha = baseAlpha * CFG.camoAlpha * extraAlpha * 1.3;
     ctx.lineWidth = r * 0.1; ctx.strokeStyle = 'rgba(9,16,36,.8)'; ctx.stroke();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = baseAlpha;
   }
 
   // ---- hiders (player + dummies share the paint fill) --------------------

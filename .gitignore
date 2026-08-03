@@ -21,6 +21,14 @@ tools/__pycache__/
 __pycache__/
 *.pyc
 
+# Gate 0 repo hygiene (04-08-2026, Plan Rev 1.3 rail 1/13): evidence, private
+# design-review copies and directive scratch files never belong in the repo
+# a clean clone checks out. Runtime code/assets stay tracked as normal.
+_archive/
+Art/
+Wiki/
+.tmp_*
+
 # Release-only exclusion of retained local review material
 assets/GENERATION-LOG.md
 assets/world/_*.png
@@ -28,6 +36,9 @@ assets/world/d002-*.png
 assets/world/d003-cleanup-layers.png
 assets/world/truth-*.png
 assets/world/floor*.png
+# floor_d002.png is a LIVE runtime asset (src/assets.js world_floor_master) —
+# excepted from the floor*.png release exclusion above (Gate 0, 04-08-2026).
+!assets/world/floor_d002.png
 assets/world/water*.png
 assets/world/wall_*.png
 assets/world/bush*.png

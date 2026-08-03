@@ -1,13 +1,67 @@
+"""Independent support check for the D028E selected leaf-component mask.
+
+The grid chooses owners, but it must never become the visible rectangle.  The
+runtime receipt is compared pixel-for-pixel with the separately loaded binary
+leaf asset, and any selected non-leaf pixel is a failure.
+"""
 import sys
+
 from playwright.sync_api import sync_playwright
+
 from _harness import local_origin
 
+
 with local_origin() as url, sync_playwright() as p:
-    b=p.chromium.launch(channel='chrome', headless=True); pg=b.new_page(viewport={'width':1920,'height':1080}); errs=[]
-    pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None); pg.on('pageerror',lambda e: errs.append(str(e)))
-    pg.goto(url+'?v=55-d026-boundary'); pg.wait_for_function("Assets.get('world_plate')&&Assets.get('world_d025_bush_base')&&Assets.get('world_d025_bush_foreground')&&Assets.get('world_d025_leaf_mask')&&window.Game&&window.Arena")
-    pg.evaluate("Game.skipHide();STATE.view='event';Game.refit();Game.pause();document.getElementById('banner').style.display='none';document.getElementById('hint').style.display='none';Game.pose({col:26,row:22,moving:false});Game.renderNow()")
-    pg.wait_for_timeout(700); pg.evaluate("Game.renderNow()")
-    out=pg.evaluate("()=>{const q=window.__D025_DEBUG; const m=q.mask.getContext('2d').getImageData(26*43,22*43,43,43).data; const g=q.ground.getContext('2d').getImageData(26*43,22*43,43,43).data; const l=q.layer.getContext('2d').getImageData(26*43,22*43,43,43).data; const vals=[]; for(let i=3;i<m.length;i+=4) if(m[i]) vals.push([g[i],l[i]]); return {levels:[...new Set(vals.map(v=>v.join(':')))].length, min:Math.min(...vals.map(v=>v[1])), max:Math.max(...vals.map(v=>v[1])), samples:vals.length, errors:[]};}")
-    out['errors']=errs; print(out); b.close()
-    if errs or out['samples']==0 or out['levels']<3 or out['min']>=out['max']: sys.exit(1)
+    browser = p.chromium.launch(channel="chrome", headless=True)
+    page = browser.new_page(viewport={"width": 1920, "height": 1080})
+    errors = []
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(url + "?v=55-d028e-leaf-support")
+    page.wait_for_function(
+        "Assets.get('world_d025_leaf_mask') && window.Game && window.Arena"
+    )
+    page.evaluate(
+        "Game.skipHide(); STATE.view='maker'; Game.refit(); Game.pause(); "
+        "document.getElementById('banner').style.display='none'; "
+        "document.getElementById('hint').style.display='none'; "
+        "Game.pose({col:26,row:22,moving:false}); Game.renderNow()"
+    )
+    out = page.evaluate(
+        """() => {
+          const q = window.__D028E_DEBUG;
+          const leaf = Assets.get('world_d025_leaf_mask');
+          if (!q || !q.mask || !leaf) {
+            return {samples:0, outside:0, selected:q&&q.selected, errors:['missing D028E component mask']};
+          }
+          const w=leaf.naturalWidth,h=leaf.naturalHeight;
+          const a=document.createElement('canvas'),b=document.createElement('canvas');
+          a.width=b.width=w; a.height=b.height=h;
+          const ax=a.getContext('2d'),bx=b.getContext('2d');
+          ax.drawImage(q.mask,0,0,w,h); bx.drawImage(leaf,0,0,w,h);
+          const ad=ax.getImageData(0,0,w,h).data,bd=bx.getImageData(0,0,w,h).data;
+          let samples=0,outside=0,minX=w,minY=h,maxX=-1,maxY=-1;
+          for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+            const i=(y*w+x)*4, ma=ad[i+3], la=Math.max(bd[i],bd[i+1],bd[i+2],bd[i+3]);
+            if(ma>0){samples++; if(la===0)outside++; minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+          }
+          const box=maxX>=0?(maxX-minX+1)*(maxY-minY+1):0;
+          return {samples,outside,box,fill:samples/Math.max(1,box),selected:q.selected,alpha:q.alpha,errors:[]};
+        }"""
+    )
+    out["errors"] += errors
+    print(out)
+    browser.close()
+
+    expected = sorted(["26,22", "27,22", "26,23"])
+    if out["errors"]:
+        sys.exit(1)
+    if out["samples"] <= 100 or out["outside"] != 0:
+        sys.exit(1)
+    if not (0.05 < out["fill"] < 0.82):
+        sys.exit(1)
+    if sorted(out.get("selected") or []) != expected:
+        sys.exit(1)
+    if abs(float(out.get("alpha", 0)) - 0.58) > 0.01:
+        sys.exit(1)
+    print("D028E leaf-component support: PASS")

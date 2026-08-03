@@ -54,7 +54,7 @@
     const bushAlpha = localBush && !e.hidden ? .58 : 1;
     ctx.save();
 
-    const shadowAlpha = window.__BUSH_TEST_NO_SHADOW ? 1 : bushAlpha * 0.4;
+    const shadowAlpha = 0.4;
     ctx.globalAlpha = (1 - p) * 0.28 * shadowAlpha; ctx.fillStyle = '#000';
     ctx.beginPath(); ctx.ellipse(cx, cy + r * 1.12, r * 0.8, r * 0.3, 0, 0, 7); ctx.fill();
 

@@ -17,7 +17,7 @@ with game(width=1300, height=1365) as (pg, errs):
             " && document.querySelector('.stamp').innerText.trim().length>0})()"
         ),
     )
-    pg.evaluate("Game.pose({col:3,row:4,progress:0}); Game.resume()")
+    pg.evaluate("Game.pose({col:3,row:5,progress:0}); Game.resume()")
     x0 = pg.evaluate("Player.x")
     pg.keyboard.down("d"); pg.wait_for_timeout(350); pg.keyboard.up("d")
     t.check('desktop WASD input moves the live player', pg.evaluate("Player.x") - x0 > 30)

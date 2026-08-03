@@ -24,8 +24,19 @@
 
   function findSafe(raw) {
     const r = CFG.playerRadius * T;
-    for (const d of [0, 8, -8, 16, -16, 24, -24]) {
-      for (const e of [0, 8, -8, 16, -16, 24, -24]) {
+    // Search the whole local tile neighbourhood deterministically.  The
+    // frozen collision field can leave a tile centre on a contact band even
+    // though a nearby point in the same walkable area is safe; using only
+    // three 8px rings made the legal pool spuriously smaller than the eight
+    // hider roster.  Every returned point is still validated by the frozen
+    // Arena.safeActorPosition oracle.
+    const offsets = [];
+    for (let n = 0; n <= 40; n += 4) {
+      if (n === 0) offsets.push(0);
+      else offsets.push(n, -n);
+    }
+    for (const d of offsets) {
+      for (const e of offsets) {
         const s = Arena.safeActorPosition?.(raw.x + d, raw.y + e, r);
         if (s) return s;
       }
@@ -45,6 +56,9 @@
 
   function reset() {
     list.length = 0;
+    // Map Maker is a one-seeker sandbox; it must never attempt to construct
+    // the live eight-hider roster against a tiny synthetic fixture.
+    if ((window.STATE && STATE.view === 'maker') || /(?:^|[?&])view=maker(?:&|$)/.test(location.search)) return;
     const sp = Arena.spawn();
     const required = CFG.characters.dummies.slice(0, TUNING.counts.dummies).length;
     const safePool = Arena.freeTiles.map((tile) => {

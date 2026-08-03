@@ -95,5 +95,5 @@ window.TUNING = {
   // more floor (90 -> 144 tiles) than the original 10x9 corner; 7 keeps
   // hider density roughly proportionate without fully 1:1 scaling entity
   // count to floor area.
-  counts: { dummies: 7 },   // AI dummy hiders alongside the player
+  counts: { dummies: 8 },   // AI dummy hiders alongside the player
 };

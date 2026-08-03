@@ -38,7 +38,9 @@ with game() as (pg, errs):
     # Independent oracle, recomputed from the spec, not copied from round.js.
     def esc(found):
         return pg.evaluate(f"(()=>{{Round.reset(); Hiders.list.forEach((d,i)=>d.found=i<{found}); Round.foundCount={found}; return Round.repaintTime();}})()")
-    for k, want in [(0, 1.0), (2, 1.0), (3, 1.5), (6, 2.0), (7, 2.0)]:
+    # The accepted 1+8+1 roster reaches the final escalation at seven found
+    # dummies (one dummy plus the live player remain).
+    for k, want in [(0, 1.0), (2, 1.0), (3, 1.5), (6, 1.5), (7, 2.0)]:
         rp = esc(k)
         t.check(f"repaint @{k} found = {rp}s (spec {want}s)", abs(rp - want) < 1e-9)
 

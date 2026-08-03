@@ -9,7 +9,7 @@ window.CFG = {
   // live stamp still read "v26" on v27 content). tools/test_touch.py now
   // asserts n === the max ?v= token in index.html, so this can't silently
   // desync again.
-    BUILD: { n: 55, date: '28-07-2026', milestone: 'STEP 1 ENVIRONMENT FINAL'  },
+    BUILD: { n: 57, date: '30-07-2026', milestone: 'STEP 1 C9B COMPLETE MOVEMENT AUTHORITY' },
 
   // Palette ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the six locked roles. Never invent a colour per deliverable.
   palette: {
@@ -57,6 +57,7 @@ window.CFG = {
       // green-count/UI-palette collision pass the way the original 5 were.
       { name: 'RUST', body: '#D46A4A', light: '#E8896A', dark: '#B0492E' },
       { name: 'GRIT',  body: '#A8ADC4', light: '#C3C7DB', dark: '#82869E' },
+      { name: 'NOVA',  body: '#6ED0B0', light: '#9AE4CB', dark: '#3E9E80' },
     ],
     seeker: { name: 'SEEKER', body: '#FF4F6D', light: '#FF7A92', dark: '#C93450' },
   },

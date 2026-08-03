@@ -10,8 +10,7 @@ from _harness import game, Tally
 # Hand-audited live-grid cells: (6,1) is bush, (4,4) is floor, (4,5) wall,
 # (4,4)/(4,5) prove wall solidity and (0,1) is a separate bush cluster.
 BUSH = (26, 22); FLOOR = (4, 5); WALL = (12, 5); WATER = (5, 5)
-# Lower-screen live bush cells keep this oracle out of HUD pixels. (18,7) is
-# occupied; (18,8) and (13,7) are hand-audited unoccupied comparison cells.
+# Lower-screen live bush cells keep this oracle out of HUD pixels.
 RUFFLE_BUSH = (26, 22); ADJACENT_BUSH = (22, 17); INACTIVE_BUSH = (13, 7)
 COMPONENT_CELLS = [(26,22),(27,22),(26,23),(27,23)]
 
@@ -65,12 +64,14 @@ with game(width=1300, height=800) as (pg, errs):
     q_nonzero=[v for v in qd if v>0.05]
     print(f"  body_quadrant_deltas={qd}")
     t.check("whole-body alpha is spatially even", len(q_nonzero)>=3 and max(q_nonzero)/min(q_nonzero)<6.0)
+    # Canonical Acid Lakes frames 3312/3313 show the brawler switching to
+    # partial opacity while the ground shadow/ring stays at full strength.
     pg.evaluate("window.__BUSH_TEST_NO_SHADOW=true; Arena.bushCellsForBody=window.__realBushCells; Game.renderNow()")
     shadow_no_alpha=pg.evaluate(pixels,[body_box[0],body_box[1]+40,56,20])
     pg.evaluate("window.__BUSH_TEST_NO_SHADOW=false; Game.renderNow()")
     shadow_with_alpha=pg.evaluate(pixels,[body_box[0],body_box[1]+40,56,20])
     shadow_control_delta=sum(abs(a-b) for a,b in zip(shadow_no_alpha,shadow_with_alpha))/max(1,len(shadow_no_alpha))
-    t.check("removing shadow alpha fails shadow-opacity control", shadow_control_delta > 0.05)
+    t.check("ground shadow remains full strength while the brawler fades", shadow_control_delta < 0.05)
     pg.evaluate("window.__BUSH_TEST_ZERO_MASK={'26,22':true}; Game.pose({col:26,row:22,moving:false}); Game.renderNow()")
     zero_cells=pg.evaluate("Arena.bushCellsForBody(Player.x,Player.y,Player.h)")
     zero_hash=pg.evaluate("__bushHash", body_box)
@@ -141,8 +142,8 @@ with game(width=1300, height=800) as (pg, errs):
     print(f"  bush_draw_owners={owners} bush_draw_treated={treated}")
     t.check("occupied treatment ownership remains footprint-only", owners == [[26,22]])
     t.check(
-        "treated foliage is the occupied cell plus every immediate connected Tetris neighbour",
-        sorted(treated) == sorted([[26,22],[27,22],[26,23]])
+        "treated foliage is the clipped 3x3 bush-cell neighbourhood from the canonical recording",
+        sorted(treated) == sorted([[26,22],[27,22],[25,23],[26,23],[27,23]])
     )
     # Source-derived tolerance: ratio of audited raw-mask coverage in the four
     # cells, printed so the threshold is tied to the immutable mask rather than
@@ -151,12 +152,11 @@ with game(width=1300, height=800) as (pg, errs):
     source_ratio=max(mask_cov)/max(0.001,min(mask_cov)); print(f"  source_mask_coverage={mask_cov} source_ratio={source_ratio:.3f}")
     t.check("occupied foliage changes on exact tile edges", comp_d[0] > 0.05 and max(comp_d) <= max(comp_d[0]*source_ratio*12.0, 1.0))
     t.check("tile transfer is stable without radial easing", all(abs(seq_d[i+1]-seq_d[i]) < 2.0 for i in range(5)))
-    # Directive 022 PM oracle: the two four-way neighbours form the local
-    # Tetris-shaped response. The diagonal is two graph steps away and must
-    # remain stable; this prevents both occupied-only squares and broad fades.
+    # Canonical frame-by-frame oracle: the occupied bush cell plus existing
+    # bush cells in its eight-neighbour 3x3 footprint change together.
     t.check("immediate connected right neighbour follows the treatment", comp_d[1] > 0.05)
     t.check("immediate connected lower neighbour follows the treatment", comp_d[2] > 0.05)
-    t.check("two-step diagonal component cell stays stable", comp_d[3] < 0.05)
+    t.check("diagonal 3x3 neighbour follows the treatment", comp_d[3] > 0.05)
     t.check("distant unoccupied bush is byte-identical", inactive0 == inactive1)
     t.check("adjacent unoccupied bush is byte-identical", adjacent0 == adjacent1)
     t.check("occupied bush treatment keeps player readable", name_still == name_move)

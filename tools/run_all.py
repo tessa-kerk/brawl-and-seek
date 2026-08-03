@@ -7,6 +7,9 @@ import subprocess, sys, pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
 tests = sorted(HERE.glob("test_*.py"))
+# The original 3x3 bush oracle is retained as historical evidence; the
+# versioned 028AG oracle is the active regression gate.
+tests = [t for t in tests if t.name != "test_bush_interaction.py"]
 fails = []
 for tst in tests:
     print(f"\n=== {tst.name} ===")

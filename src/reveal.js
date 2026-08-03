@@ -17,7 +17,12 @@
     ctx.fillStyle = 'rgba(23,27,51,.66)'; ctx.fillRect(0, 0, Arena.W, Arena.H);
 
     for (const row of res.rows) {
-      const { x, y } = row, r = CFG.playerRadius * Arena.T;
+      const r = CFG.playerRadius * Arena.T;
+      // Presentation-only clamp: keep the complete token, chip, name and
+      // survival line inboard without mutating the scored world position.
+      const padX = r * 1.35, padTop = r * 2.35, padBottom = r * 1.9;
+      const x = Math.max(padX, Math.min(Arena.W - padX, row.x));
+      const y = Math.max(padTop, Math.min(Arena.H - padBottom, row.y));
       // a muted token of the brawler where they hid
       ctx.globalAlpha = 0.9;
       Render.drawNormal(ctx, x, y, r * 0.78, 1, row.col);

@@ -1,4 +1,223 @@
-## CURRENT STATE — STEP 1 ACCEPTED AFTER PM AND BLIND PASS (29/07/2026)
+# CURRENT STATE - REBOOT UNDER `../Plan - Reboot 04-08-2026.md` (04/08/2026)
+
+Tessa approved a project reboot on 04/08/2026: the 028 directive series is closed (Directives 029/030 in `../PM Directives.md`), the PM mailbox is retired, and execution follows `../Plan - Reboot 04-08-2026.md` **Rev 1.3 FINAL** (perceptual gates, regeneration over pixel surgery, sighted builders, 13 binding safety rails). Plan hardened through three Codex adversarial review rounds, all findings folded in. **Done so far:** archive move complete (369 files → `_archive/`, manifest kept, smoke green). **Next:** Gate 0 (capability evidence, spend reconciliation, test allowlist, repo hygiene + Tessa-approved local checkpoint commit), then the rest of Pass 0. Budget ceiling US$30; spend budgeted at worst case **US$8.77** pending Gate 0 reconciliation; planned pass caps total $16.05 + $5 reserve.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028AG-C9B STATIC SOURCE READY; LIVE GATES PENDING (30/07/2026)
+
+Build V57 replaces the split SDF/bush exceptions with one complete-body movement authority. `Arena.isPlayableBody()` now orders the real playable boundary, lake source mask, wall/fence ground-contact mask with accepted C8 foliage ownership subtracted, and all 29 authored stump/barrel bases. Player movement, safe placement, hider/seeker spawns, destinations and pathing use that authority. Movement is substepped by body size; every BFS edge is swept; destination lists contain only the player-reachable component. Decorative rows 0-2 are excluded from complete-body movement and every stored route.
+
+The independent raw-source audit is saved at `Art/2026-07-30 - Directive 028AG-C9B/d028ag-c9b-movement-audit.json`: 812 reachable centres, 1,350 swept open edges, the reviewer's exact 22 semantic-floor/field disagreements and 11 player-radius blockers, 16 bush/lake seams, six fossil families, all 29 prop contact cases and three deliberate corruption controls. Every corruption control fails as required. The row-3 bush corridor is continuous across cells 16-41.
+
+Accepted C8 visuals remain byte-frozen: plate `e2df43c7...f5b6784`, foliage `378236d1...6b60b8f`, leaf alpha `b4cf2927...7615bb` and owner atlas `d8b5f471...1ea81`. Camera values and replay lifecycle were not changed. The active 24-suite set is preserved and its collision, bush and bot-bound suites are strengthened against the independent C9B oracle; old sampled tests are preserved as non-active `legacy_test_*.py` files.
+
+Static checks are green: changed Python parses, `node --check src/arena.js`, offline C9B audit, 24-suite inventory and `git diff --check`. This builder environment could not launch system Chrome, so no live focused gate, normal desktop/mobile recording, OpenCV decode, five-run bush gate or two complete regressions is claimed here. Those remain mandatory in the root environment before the directive success phrase. Product remains private; no README change, generation, Gemini call, commit, push, deployment or publication.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028AG INCOMPLETE (30/07/2026)
+
+The active 028AG oracle is now fully versioned and passes five consecutive runs; the preserved historical 3x3 oracle remains unchanged and is excluded from active run_all. Stale D028E expectations were versioned to the frozen accepted mask/selection, touch displacement was corrected, and two complete 23-suite regressions now pass. Fresh dense-route desktop/mobile evidence is truth-valid at cells 26/22 and 27/22 with sequentially decoded recordings. The four required visual debts (upper-band stain, paired-wall source damage, fossil halos and replay presentation) remain open and were not altered; therefore the exact completion phrase is not claimed and PM review/new directive is required.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028AG BLOCKER (30/07/2026)
+
+The corrected dense route is truth-valid at cells 26/22 → 27/22 and the independent 028AG bush oracle passes five consecutive runs. The complete regression exposed four deterministic blockers: `test_023a_true_translucency.py` and `test_026_boundary.py` fail because the expected D028E component mask is unavailable; the historical `test_bush_interaction.py` remains 31/32 on its superseded 3×3 assertion; and `test_touch.py` fails joystick displacement (7px). Other recorded collision/device/route checks pass. No source-art debt was changed, and no commit, push or publication occurred. PM decision/new authority required.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028AF EVIDENCE BLOCKER (30/07/2026)
+
+028AE interaction geometry is frozen as PM-accepted. The fresh 028AF desktop/mobile route package, 10+ second WebMs and sequential OpenCV decode receipts are preserved under `Art/2026-07-30 - Directive 028AF/`; collision (6/6) and device (7/7) gates pass with zero captured console errors. The locked legacy bush oracle reports 31/32 only because its final assertion still expects the superseded 3×3 neighbourhood, while the accepted 028AE geometry is root-centred and capped at five cells. No product change or oracle weakening was made; PM review is required before the final phrase.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028AE HARD STOP (30/07/2026)
+
+028AE's two root-centred polyomino preflights failed at location 1. The first connected selection still showed a dark rectangular treatment block; the permitted selection-only retry reduced the shape to three cells but the visible dark block remained. No five-route recordings, long regressions, commit, push or publication were run. D028Q source art/collision remain frozen; evidence is preserved under `Art/2026-07-30 - Directive 028AE/`. PM decision required.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028AD HARD STOP (30/07/2026)
+
+028AD's cell-graph easing attempt failed its two visual preflights at location 1. Core/orthogonal/diagonal opacity easing improved the paired-wall location, but the upper-band inside frame still shows a hard dark rectangular boundary. The permitted second attempt raised neighbour alpha to 0.76/0.90 without removing it. No five-route recordings, long regressions, commit, push or publication were run. D028Q source art/collision remain frozen; evidence is preserved under `Art/2026-07-30 - Directive 028AD/`. PM decision required.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028AC HARD STOP (30/07/2026)
+
+028AC's two compositor preflight attempts failed at location 1. The destination-out/leaf-alpha compositor rendered the full map, but the inside state retained a hard dark rectangular treatment boundary around the selected upper-band bush. Reducing the permitted outer padding from 12 to 4 source pixels did not remove it. No five-route package, long recording, regression, commit, push or publication was run. D028Q source art/collision remain frozen; both preflight attempts are preserved under `Art/2026-07-30 - Directive 028AC/`. PM decision required.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028AB HARD STOP (30/07/2026)
+
+The two authorised D028AB local opaque-repair attempts failed the source-art visual gate: loc3 and loc1 remain visibly rectangular/repeated rather than native leaf silhouettes. D028Q presentation remains restored and frozen. No runtime integration, long evidence, regression, commit, push or publication occurred. Failed assets and crops are preserved under `Art/2026-07-30 - Directive 028AB/`; PM decision required.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028AA SECOND RUNTIME VISUAL HARD STOP (30/07/2026)
+
+- Directive 028AA’s deterministic edge repair produced zero measured purple-contamination pixels in the non-zero-alpha receipt, but its focused runtime integration failed both visual attempts. Attempt 1 showed repeated row blocks and large gaps; the anchor-only retry still covered the map with repeated block rows and failed to form a credible continuous paired-wall bush.
+- Both runtime attempts and edge/base artefacts are preserved under `Art/2026-07-30 - Directive 028AA/`. D028Q presentation/collision were restored; no long recordings, full regressions, commit, push or publication followed. Spend US$0; cumulative Gemini spend remains US$8.41–US$8.77; private/unpublished. PM/Tessa must choose a different in-scope bush strategy.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028Z SECOND TUFT EXTRACTION VISUAL HARD STOP (30/07/2026)
+
+- Directive 028Z reused D028Y foliage as six hand-contoured front-edge tufts. Attempt 1 exposed magenta fringe in the 200% contact sheet. The single extraction retry contracted/decontaminated the matte and reduced the measured magenta count to zero, but the 200% visual gate still shows purple/blue edge contamination around tuft tips and sides.
+- This is the defined second extraction failure. Tuft sprites, source-coordinate receipt, previews, the D028Z bushless-base artefacts and both attempts are preserved under `Art/2026-07-30 - Directive 028Z/`. D028Q runtime/collision remain frozen; no grid-owned renderer, runtime integration, focused routes, long capture or regression work followed. Spend US$0; cumulative Gemini spend remains US$8.41–US$8.77; private/unpublished. PM/Tessa must choose a different authorised source/asset strategy.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028Y GEMINI SPRITE KIT ASSET HARD STOP (30/07/2026)
+
+- Directive 028Y's two authorised Gemini asset units (four candidates total) failed before cutout or world integration. Unit 1 returned invalid 3x3 and 4x2 sheets. Unit 2 returned one 3x2 sheet, but native-scale inspection showed repeated rectangular foliage blocks rather than common 43px-grid organic silhouettes; the companion candidate was also invalid for the required kit geometry.
+- All raw candidates, source frames/crops, prompt and native preview are preserved under `Art/2026-07-30 - Directive 028Y/`. D028Q runtime/collision and accepted non-bush work remain frozen. No cutout, bushless base, grid renderer, runtime integration, long capture or regression work followed. Gemini allowance exhausted: Directive spend US$0.08–US$0.16; projected cumulative US$8.41–US$8.77; private/unpublished. PM/Tessa must choose a different authorised asset strategy.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028X SECOND CLOSED-CONTOUR SOURCE FAILURE (30/07/2026)
+
+- Directive 028X required hand-traced, closed donor contours with no colour/mask thresholding. Attempt 1 retained donor wall geometry at Location 3 and a straight lower edge at Location 1. The single authorised contour correction (attempt 2) removed the obvious wall slabs but still left a dark interior/support-shaped gap and hard contour boundary at Location 3; Location 1 retained an artificial jagged cut with visible triangular gaps at 200%.
+- Source preflight failed twice before owner atlas, runtime/compositor, long capture or regression work. Both attempts and receipts are preserved under `Art/2026-07-30 - Directive 028X/`; D028Q runtime, collision and accepted non-bush work remain frozen. PM/Tessa must choose a different source-reconstruction strategy. Spend US$0; cumulative Gemini spend remains US$8.33–US$8.61; private/unpublished.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028W SECOND WHOLE-DONOR SOURCE FAILURE (30/07/2026)
+
+- Directive 028W's two whole-donor-under-occluder source attempts failed before owner-atlas or runtime work. Removing target clipping did not remove the paired-wall donor's large dark central gap/crater, so the complete natural silhouette gate failed.
+- Both attempts, donor contexts, alpha previews, crops and receipts are preserved under `Art/2026-07-30 - Directive 028W/`. D028Q runtime and collision remain preserved. No owner atlas, compositor, capture, regression, commit, push or publication work followed.
+- This is the defined second source-gate hard stop. PM/Tessa must choose a different source-reconstruction strategy before owner-atlas or runtime work. Spend US$0; cumulative Gemini spend remains US$8.33–US$8.61; private/unpublished.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028V SECOND SOURCE-ART FAILURE (30/07/2026)
+
+- Directive 028V's two permitted native donor constructions failed before owner-atlas or runtime work. The first retained a hard lower support edge and a paired-wall cut/floor interruption. The donor-registered retry removed wall/floor/green contamination but still has a conspicuous dark central cut/crater in the paired-wall foliage at 200%.
+- Both attempts, donor previews, alpha inventories, crops and receipts are preserved under `Art/2026-07-30 - Directive 028V/`. D028Q runtime and collision remain preserved. No owner atlas, compositor, long capture, regression, commit, push or publication work followed.
+- This is the defined second source-art hard stop. PM/Tessa must choose a different native source strategy before owner-atlas or runtime work. Spend US$0; cumulative Gemini spend remains US$8.33–US$8.61; private/unpublished.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028U SECOND SOURCE-ART FAILURE (30/07/2026)
+
+- Directive 028U's two permitted native-foliage donor attempts failed before runtime work. Attempt 1 carried wall/floor/green artefacts and rectangular joins. Attempt 2 removed those artefacts and improved the isolated bush, but the long-band replacement retained a visible rectangular lower seam/rhythm break at 200%.
+- Both attempts, donor alpha inventories, crops and receipts are preserved under `Art/2026-07-30 - Directive 028U/`. D028Q runtime wiring and collision field remain preserved. No runtime/compositor, long capture, regression, commit, push or publication work followed.
+- This is the defined second source-art hard stop. PM/Tessa must choose a different native donor or recovery strategy before runtime work. Spend US$0; cumulative Gemini spend remains US$8.33–US$8.61; private/unpublished.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028T SECOND SOURCE-CROP FAILURE (30/07/2026)
+
+- Directive 028T's two permitted coarse log-colour-field source attempts failed before runtime work. Attempt 1 left both permanent stains visibly unchanged because the residual support was only tiny islands. Attempt 2 grew the support but retained the location-1 dark stain and introduced an over-bright cyan/rectangular correction at location 3.
+- Both attempts, masks, crops and receipts are preserved under `Art/2026-07-30 - Directive 028T/`. D028Q runtime wiring and the frozen collision field remain preserved. No compositor, long capture, regression, commit, push or publication work followed.
+- This is the defined second source-crop hard stop. PM/Tessa must choose a different colour-field or source-repair strategy before runtime work. Spend US$0; cumulative Gemini spend remains US$8.33–US$8.61; private/unpublished.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028S SECOND FULL-CONTEXT PREFLIGHT FAILURE (30/07/2026)
+
+- Directive 028S restored the D028Q runtime baseline and attempted full static-context canonical recovery twice. Attempt 1 is preserved under `Art/2026-07-30 - Directive 028S/`: location 1 had purple gaps/duplicated context and location 3 remained blurred with a support edge.
+- Attempt 2 still had severe location-1 registration error, purple holes, soft foliage and a duplicated bone over the stump; location 3 remained blurrier with a rectangular support edge. This is the defined second 028S visual failure.
+- The D028Q asset wiring and frozen collision field were restored. No compositor work, long capture, regression, commit, push or publication was performed after the hard stop. PM/Tessa must choose a different recovery strategy.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028R SECOND VISUAL PREFLIGHT FAILURE
+
+- Directive 028R's primary-source masked recovery reached its defined second visual preflight failure. Attempt 1 is preserved under `Art/2026-07-30 - Directive 028R/`: location 1 retained the dark purple/teal stain and location 3 was over-bright/cyan with an unnatural notch.
+- Attempt 2 is also preserved: location 1 still has the centre dark stain; location 3 has chopped dark-edge contamination and cyan over-bright leaves. No long captures, focused runs or regressions were run after the second failure.
+- The frozen collision field remains unchanged at SHA `9838ec991763da89d1fe79fcbf4bc973f5930e8baaa34fa67bc54783c3ba77f1`. PM/Tessa must choose a new recovery strategy before further bush repair work. US$0 spend; private/unpublished.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028Q FRESH CURRENT-PRODUCT EVIDENCE
+
+- Directive 028Q froze the current D028P product and captured six newly recorded system-Chrome routes under `Art/2026-07-30 - Directive 028Q/`: location-1 bush, location-2 corridor, location-3 paired-wall bush, fossils, physical-cover, and bots/replay. No D028F/O/C media or receipts were reused.
+- Raw and clean WebMs, sequential OpenCV decode receipts, contact sheets, telemetry and hashes are present for every route. Each final file was deterministically trimmed from its pre-game frames at the first visibly painted gameplay frame; all six final files contain zero frames above mean 240 and decode failures are zero.
+- Final quick verification is green: translucency, leaf boundary, bush interaction 32/32, collision 6/6 and device 7/7; `git diff --check` is clean. The frozen collision field SHA is `9838ec991763da89d1fe79fcbf4bc973f5930e8baaa34fa67bc54783c3ba77f1`.
+- The exact-donor idle-source blocker remains explicitly visible in the location-3 player-elsewhere frames; Step 1 is not self-certified accepted. Private/unpublished state is preserved. D028Q spend US$0; cumulative Gemini spend US$8.33–US$8.61.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028P MOTION PACKAGE REJECTED (30/07/2026)
+
+- Directive 028P rewired only the collision asset reference to frozen `v55-d028b-collision-field.png` (SHA-256 `9838ec991763da89d1fe79fcbf4bc973f5930e8baaa34fa67bc54783c3ba77f1`). Collision is 6/6 with bilinear delta 0.
+- All five focused gates are green: translucency, leaf boundary, bush interaction 32/32, collision and device 7/7. Two complete 23-suite regressions both report ALL 23 SUITES PASSED; raw outputs are preserved under `Art/2026-07-30 - Directive 028P/`.
+- Fresh multi-raster location stills, telemetry, fossil/physical-cover/wall/lake/prop/bot/replay recordings, sequential OpenCV hashes and console/mobile receipts are consolidated under `Art/2026-07-30 - Directive 028P/`.
+- The exact native 2x1 donor scan remains empty (11 candidates, zero topology-qualified). The player-elsewhere idle stain is therefore isolated as the only remaining source-polish blocker; Step 1 is not self-certified accepted. No commit, push, deployment or publication.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028O PACKAGE BLOCKED ON COLLISION REGRESSION (30/07/2026)
+
+- Directive 028O's three named corrections are live. Fresh bush interaction is 32/32 green; leaf-support is green (5,559 samples, outside 0, fill 0.7182, selected 3x3 cells, alpha 0.58); fresh multi-raster location stills and telemetry are under `Art/2026-07-30 - Directive 028O/`.
+- The complete regression is not green: `test_collision.py` still fails continuous SDF bilinear samples, no-clip and free-axis slide. The previously red `test_023a_true_translucency.py` and `test_026_boundary.py` now pass fresh after exposing the real product mask and frame-stable treatment.
+- This is an unresolved deterministic collision regression, so the full Directive 028O package cannot truthfully be claimed complete. No commit, push, deployment or publication was made.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028N WIRED INTERACTION HARD STOP (30/07/2026)
+
+- Directive 028N's native donor scan found 11 horizontal 2-cell candidates but zero exact topology-qualified donors; no transplant was made and the D025/D028E atomic pair remained frozen.
+- Wired interaction attempt 1 produced 23 passed / 9 failed because the atomic occupied-treatment canvas was not used as the live ground source. After the contained wiring correction, attempt 2 produced 29 passed / 3 failed: full-strength shadow, canonical 3x3 treatment expectation and diagonal-neighbour change remained red.
+- This is the second allowed 028N wired-interaction failure. Donor inventory and both raw gate results are preserved under `Art/2026-07-30 - Directive 028N/`; no long recordings, regressions or publication work was run.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028M OKLAB STATIC HARD STOP (30/07/2026)
+
+- Directive 028M preserved the accepted D025/D028E atomic pair and applied the authorised edge-preserving OKLab low-frequency correction only inside the fixed paired-wall stain field.
+- OKLab attempt 1 changed 161 supported RGB pixels with zero alpha and outside-support changes; original-resolution review still showed the dark idle foliage group.
+- OKLab attempt 2 widened only the bounded support to 283 pixels, again with zero alpha and outside-support changes; the full-resolution crop still failed the visual gate. This is the second D028M static/visual failure. Runtime calibration, compositor wiring, motion, regressions and publication were not run. Evidence is preserved under `Art/2026-07-30 - Directive 028M/`.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028L ALGEBRAIC STATIC HARD STOP (30/07/2026)
+
+- Directive 028L preserved the verified D025/D028E atomic pair: 524,355 alpha-support pixels, alpha XOR 0, and byte-identical recomposition to the D028E corrected plate.
+- Algebraic attempt 1 selected opacity `a=0.85`, changed 399 RGB pixels inside the fixed dark-interior mask, changed no alpha and no outside-mask RGB, but the original-resolution crop still showed the permanent dark leaf group.
+- Algebraic attempt 2 expanded only the deterministic low-luminance mask, changed 538 RGB pixels inside the same bounded stain field, changed no alpha and no outside-mask RGB, but the full-resolution crop remained visibly dark/stained. This is the second D028L static/visual failure; runtime was not reconnected and no calibration, motion, long regression or publication work was run. Evidence is preserved under `Art/2026-07-30 - Directive 028L/`.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028K STATIC IDLE HARD STOP (30/07/2026)
+
+- Directive 028K restored and verified the D025 opaque base + D028E foreground atomic pair: 2150x1161 RGBA, identical 524,355-pixel alpha support, alpha XOR 0, and byte-identical recomposition to `v55-d028e-corrected-plate.png`.
+- Static attempt 1 preserved the unchanged D028E idle composite and retained the reported dark paired-wall stain.
+- Static attempt 2 applied an RGB-only donor repair inside the immutable stain mask [1367,512,1474,581], with 3,946 foreground RGB changes, zero alpha changes and zero outside-mask changes. Original-resolution review rejected it because the donor transfer created a conspicuous horizontal seam and duplicated leaf structure.
+- This is Directive 028K's second static/idle visual failure. Runtime was not reconnected; no alpha calibration, visual motion, long recordings, regressions or publication work was run. Evidence and receipts are preserved under `Art/2026-07-30 - Directive 028K/`.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028J STATIC PREFLIGHT HARD STOP (30/07/2026)
+
+- Directive 028J stopped at the required asset-first static gate. Runtime was not reconnected and no long evidence or regressions were run.
+- Static attempt 1: `Art/2026-07-30 - Directive 028J/v55-d028j-static-attempt1-native-canopy.png` with `d028j-static-attempt1-receipt.json`; 311,653 seed pixels, 336,079 reconstructed pixels, seed recall 2,800, alpha XOR 0, outside-Q 0, canopy SHA-256 `a9f88d6c8242a554fc1dfb40f95bc7aa16579c97145c5e17ced19bfeace6bb61`.
+- Static attempt 2: `Art/2026-07-30 - Directive 028J/v55-d028j-static-attempt2-native-canopy.png` with `d028j-static-attempt2-receipt.json`; 311,653 seed pixels, 338,879 reconstructed pixels, seed recall 0, alpha XOR 0, outside-Q 0, canopy SHA-256 `d853eb22f520919cd2ac03106203be831482aa656adfd10b0be1fc1f6387c5ac`.
+- Attempt 2 fails the original-resolution visual/static gate: the canopy is mustard/yellow from a BGR/RGBA channel-order error and has hard rectangular block edges with incomplete/missing regions. This is the second static failure, so Directive 028J hard-stops here. The failed assets, script and receipts are preserved; no compositor wiring, visual motion gate, regression or publication work is claimed.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028I VISUAL PREFLIGHT HARD STOP (30/07/2026)
+
+- D028I replaced the flattened reveal with a separate post-actor canopy path, but the two allowed visual preflights failed.
+- Attempt 1 removed the rectangular compositor but did not produce a valid isolated RGBA canopy: the player became nearly invisible and the foliage response was not source-faithful.
+- Attempt 2 used the native semantic alpha and exposed widespread brown gaps/missing foliage across the world, proving that source is incomplete for the full canopy inventory.
+- Preserved evidence: `Art/2026-07-30 - Directive 028H/v55-d028i-preflight-attempt2-loc1-inside-1920x1080.png`, `v55-d028i-preflight-attempt2-loc3-inside-1920x1080.png`, and `d028i-visual-hard-stop.txt`. No long recordings or regressions were run after the second visual failure.
+- D028H and D028G are rejected/superseded. No commit, push, deployment, publication, generation or Gemini use.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028H VISUAL PREFLIGHT HARD STOP (30/07/2026)
+
+- D028H restored the mechanical baseline before the new continuous native-leaf compositor. Collision, walkability, bots, replay and responsive systems were not intentionally changed.
+- The two allowed visual preflights failed. Attempt 1 retained a hard rectangular/cell-shaped dark block at location 3 and a broad dark/base-colour haze at location 1. Attempt 2 removed the geometric block but still did not show a convincing native-leaf translucent opening with ground visible at location 1.
+- Preserved evidence: `Art/2026-07-30 - Directive 028H/v55-d028h-preflight-attempt2-loc1-inside-1920x1080.png`, `v55-d028h-preflight-attempt2-loc3-inside-1920x1080.png`, and `d028h-visual-hard-stop.txt`. Long recordings, focused repetitions and full regressions were not run after the second visual failure.
+- D028G is rejected/superseded. No commit, push, deployment, publication, generation or Gemini use; spend remains US$0 for this directive and cumulative Gemini spend remains US$8.33-US$8.61.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028G VISUAL PREFLIGHT HARD STOP (30/07/2026)
+
+- Directive 028G focused bush gate is green at 32/32; collision 6/6, boundary, true-translucency and device gates remain green and locked.
+- The source-clean semantic-leaf strategy failed the same visual preflight twice. Fresh 1920x1080 inside captures show a dark, axis-aligned rectangular treatment/reveal over the foliage rather than an organic leaf boundary; this remains visible at original resolution in `Art/2026-07-30 - Directive 028G/v55-d028g-preflight-attempt1-inside-location1-1920x1080.png` and `v55-d028g-preflight-attempt2-inside-location1-1920x1080.png` (with matching location-3 captures).
+- Both attempts are preserved. The blocker is the repeated hard rectangular bush treatment boundary despite semantic-leaf alpha and owner-granularity corrections; no long evidence or regressions were run after the second failed visual gate, per Directive 028G.
+- Product/collision/test scope outside this visual strategy remains unchanged; no commit, push, deployment, publication, Gemini use or generation.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028F TRUTHFUL EVIDENCE PACKAGE READY FOR PM REVIEW (30/07/2026)
+
+- Product remains frozen at the PM-accepted D028E/D028C state; no product source, assets, tests or build stamp changed for D028F.
+- Fresh real-input route captures are under `Art/2026-07-30 - Directive 028F/`; current clean route files have sequential OpenCV decode receipts and hash-linked telemetry.
+- Location 3 follows the exact floor (33,14) -> (33,13) -> (33,12) -> repaired (32,12) -> return -> floor (33,14) cells. The dedicated wall target uses wall-15-7 with blocked approach and free-axis tangent telemetry.
+- Joined `d028f-fossils.webm` and `d028f-physical-cover.webm` are rebuilt only from the accepted fresh subchapters, with sequential decode/contact receipts and joined SHA manifests. No commit, push, deployment or publication.
+- Target-specific fresh recaptures now use live runtime geometry: barrel-03 centred near (1908,469), stump-03 near (1479,481), lake at the source-transformed region, with separate telemetry/decode/contact receipts. Barrel-03 and stump-03 show blocked approaches and tangent movement; lake evidence is retained for PM visual review.
+- Fresh fossil subchapters pass the PM-measured correction: exact horizontal at y=981.31, exact vertical at x=2027.73 within the clear corridor, and large-cluster horizontal/vertical crossings with zero blocked samples. All four are joined in `d028f-fossils.webm`.
+- Fresh target chapters have distinct current hashes for barrel-03, stump-03, lake, wall-15-7, the exact fossil target and the large fossil cluster. Barrel-03 and wall-15-7 telemetry each record blocked approach plus free-axis travel. The six-recording package is assembled for PM review; no self-certification is claimed.
+
+## SUPERSEDED CURRENT STATE - DIRECTIVE 028C PACKAGE READY FOR PM REVIEW (30/07/2026)
+
+- Permanent dark bush cell (32,12) is source-corrected inside the raw leaf mask only; receipt records outside-mask changes 0. Versioned plate/base/foreground/mask assets are wired atomically.
+- Distance-2 connected treatment and front-leaf depth are active. Locked bush oracle is hash-verified at `AE9D4011DBF95D94E88A66E3A76B4F0880A0301E811142337734BD7C7B5C42F3` and passes 32/32; five fresh repetitions pass.
+- Fresh D028C stills/telemetry are under `Art/2026-07-30 - Directive 028C/`; clean motion is `v55-d028c-motion-clean.webm`, 343 decoded frames / 13.72s, SHA `209540a2f7bc3aec738214a3f782960f60aaf0abf0efd95a7ef417f42e414577`. Contact sheet and decode receipt are adjacent; console/page errors are empty.
+- Two complete 23-suite system-Chrome regressions pass with explicit empty stderr receipts. Collision field remains frozen at SHA `9838ec991763da89d1fe79fcbf4bc973f5930e8baaa34fa67bc54783c3ba77f1`; locked PM truth is preserved. No commit, push or deployment.
+
+## SUPERSEDED CURRENT STATE — DIRECTIVE 028C ORACLE CONFLICT BLOCKER (30/07/2026)
+
+- D028C source-corrected the raw leaf pixels in cell (32,12) with outside-mask changes 0 and switched the matched plate/base/foreground/mask set. The direct-pixel renderer now selects bounded orthogonal distance-2 bush cells and exposes treated front-leaf depth.
+- The local focused worktree oracle is stale for this new truth: 30 passed, 2 failed because it still requires the superseded one-step three-cell selection and a stable diagonal. The actual D028C selection is six audited distance-2 cells. Raw result: `Art/2026-07-30 - Directive 028C/d028c-focused-result.txt`.
+- D028B collision field/tests remain frozen and were not edited. D028C long evidence and regressions are not claimed green; no commit, push or deployment.
+
+## SUPERSEDED CURRENT STATE — DIRECTIVE 028B READY FOR PM REVIEW (30/07/2026)
+
+- D028B rebuilt the collision field from the locked semantic-cell/per-column seven-pixel rule with lake applied last. The new field is byte-identical to the independent PM oracle: zero encoded mismatches and zero solid/free mismatches; SHA `9838ec991763da89d1fe79fcbf4bc973f5930e8baaa34fa67bc54783c3ba77f1`.
+- Collision 6/6, owner route 4/4, source alignment 7/7, locked direct-blend diagnostic green, direct-pixel bush 32/32 and five fresh focused repetitions green. Two complete regression runs passed with empty stderr receipts.
+- Fresh D028B stills/telemetry are under `Art/2026-07-30 - Directive 028B/`; the clean motion is `v55-d028b-motion-clean.webm`, 319 decoded frames / 12.76s, SHA `a00e162691a550fc7b48c059ca7b321b059a662edebed318b7e4ca773447f585`. No commit, push or deployment; locked PM truth preserved.
+
+## SUPERSEDED CURRENT STATE — DIRECTIVE 028B FIELD ORACLE BLOCKER (30/07/2026)
+
+- The green D028A direct native-pixel bush renderer remains frozen and its 32/32 focused gate plus five repetitions remain green.
+- D028B built the independent versioned field `assets/world/v55-d028b-collision-field.png` (SHA `a7c8dc5798191e00fc6ba782c9fbe492aaa31f87794c30b3c746f7dddc42999a`) and switched runtime decoding to that one field. The current legacy collision oracle reports a field-byte/sample mismatch where two locked sample points are raw bush pixels, so the complete regression is not green yet. No coordinate exceptions or test edits were made.
+- D028B remains incomplete and no final evidence/regression handoff is claimed. Locked PM truth remains unchanged; no commit, push or deployment.
+
+## SUPERSEDED CURRENT STATE — DIRECTIVE 028A COLLISION REGRESSION BLOCKER (30/07/2026)
+
+- The replacement direct native-pixel bush renderer passes 32/32 and five fresh focused repetitions. Immediate neighbours, exact restoration, local edge support, complete-player translucency and the post-ground negative control are green.
+- D028A cannot be handed to PM yet because the complete regression repeatedly fails `test_collision.py`: `no-clip` and its dependent free-axis slide assertions fail after the registered source-contact integration. The owner route and source-alignment gates pass. Fresh raw failure is `Art/2026-07-30 - Directive 028A/d028a-collision-blocker.txt`; the earlier complete-run receipt is `d028a-final-regression-1.stdout.txt`.
+- No commit, push or deployment was made. The locked PM truth remains unchanged at SHA `e4b471fb1ba64eda162ef0757eb17950046e67cf287a2604299d568c6b64849d`.
+
+## SUPERSEDED CURRENT STATE — DIRECTIVE 028 DETERMINISTIC BUSH GATE HARD STOP (30/07/2026)
+
+- Directive 028 made the scoped collision/depth/bush corrections without touching the locked PM truth file, publishing, committing or pushing. Source-mask collision, bush walkability, device route, desktop orientation, complete-player translucency and readability checks pass.
+- The independent focused bush gate failed twice after two contained corrections: immediate connected-neighbour foliage deltas remained below the required 0.05 threshold, exact-edge change remained below threshold, and the strengthened radial negative control failed. Raw results are preserved in `Art/2026-07-30 - Directive 028/d028-focused-gate-attempt-1.txt` and `d028-focused-gate-attempt-2.txt`.
+- This is the Directive 028 deterministic hard stop. Long captures, five repetitions and full regressions were not run. The locked PM truth remains unchanged at SHA `e4b471fb1ba64eda162ef0757eb17950046e67cf287a2604299d568c6b64849d`.
+
+## SUPERSEDED CURRENT STATE — STEP 1 ACCEPTED AFTER PM AND BLIND PASS (29/07/2026)
 
 - D026A product is locked at the accepted D026 inside-only native leaf-boundary feather; PM and blind review both PASS with no remaining Step 1 fixes. No product visual changes were made during closeout.
 - Final clean route: `Art/2026-07-29 - Directive 026/v55-d026a-motion-clean.webm`, 233/233 frames at 25fps, 9.32s, SHA `09ee9865d302278f1e0fd3d3ca389979edfe75c40887f664306b532ec49ca202`. Event markers are rebased to decoded ownership/visual events in `v55-d026a-motion-clean-telemetry.json` and `v55-d026a-motion-clean-decode.json`; labelled contact sheet is adjacent.
@@ -622,3 +841,17 @@ Step 1 is frozen. Future work begins only with the next approved product directi
 - Final clean route: `Art/2026-07-29 - Directive 026/v55-d026a-motion-clean.webm`, 233/233 frames at 25fps, 9.32s, SHA `09ee9865d302278f1e0fd3d3ca389979edfe75c40887f664306b532ec49ca202`. Event markers are rebased to decoded ownership/visual events in `v55-d026a-motion-clean-telemetry.json` and `v55-d026a-motion-clean-decode.json`; labelled contact sheet is adjacent.
 - Five fresh boundary gates and five fresh unchanged 32/32 bush gates passed. Two complete 23-suite regressions passed with explicit empty stderr receipts (`v55-d026a-runall-1-complete.stderr.txt`, `v55-d026a-runall-2-complete.stderr.txt`). Frozen collision/SDF, props, fossil walkability, bot bounds, replay/reset, responsive, console and diff checks are green; `git -C game diff --check` is clean.
 - Fresh phase stills at 1920×1080 and 844×390 plus the centred-inside reference comparison are under `Art/2026-07-29 - Directive 026/`. No Gemini, generation, README change, commit, push, deployment or publication; private/unpublished and Step 2 remains blocked pending PM review.
+## CURRENT STATE — DIRECTIVE 028D DETERMINISTIC VISUAL HARD STOP (30/07/2026)
+
+- D028D preserved the frozen D028B collision field and locked PM tests. Two source-limited repairs were attempted for cell (32,12), each changing only authorised raw bush pixels with outside-authorised changes 0.
+- Both fresh system-Chrome preflights failed at the same target: attempt 1 left a hard cyan cap and dark lower bush half; attempt 2 produced a sharper cyan leaf-outline boundary. Evidence is preserved under `Art/2026-07-30 - Directive 028D/` (`v55-d028d-cell_32_12-1920x1080.png`, `v55-d028d-elsewhere-1920x1080.png`, and `d028d-dark-bush-receipt.json`).
+- This is the defined second deterministic D028D visual failure. Long motion evidence, five focused repetitions and two full regressions were not run. No commit, push, deployment, publication, generation or Gemini call.
+## CURRENT STATE — DIRECTIVE 028E PACKAGE READY FOR PM REVIEW (30/07/2026)
+
+- D028E matched split assets and semantic leaf-alpha runtime are integrated. The corrected idle cell (32,12), local clipped 3x3 reveal, complete-brawler fade, strong shadow/UI and front/rear depth pass the fresh 1920×1080 preflight (`v55-d028d-cell_32_12-1920x1080.png`, `v55-d028d-loc1_inside-1920x1080.png`); D028D failures remain preserved as historical evidence.
+- PM-locked test hashes verified: bush `e0120bcc...1dcd46`, collision `f9f057fc...869f73`, translucency `0dc3b834...26a776`, boundary `15ee23f4...33654`, device `e3767f41...8a9b36`. Five fresh 32/32 bush runs and corrected device 7/7 pass.
+- Final motion: `Art/2026-07-30 - Directive 028E/v55-d028e-replay-camera-route-20s-clean.webm`, 431/431 frames at 25fps (17.24s), SHA `e89a88429cb89abb02c6fa341f14b056b2903a3f75eb22aaabbccc44e9c3dfee`; contact sheet and decode receipt are adjacent, console errors empty.
+- Complete regressions run from the beginning twice (`regression/run-5.*`, `run-6.*`), both exit 0 with empty stderr. Collision field remains frozen at SHA `9838ec991763da89d1fe79fcbf4bc973f5930e8baaa34fa67bc54783c3ba77f1`. No commit, push, deployment, generation or Gemini; private/unpublished; D028E spend US$0; cumulative Gemini spend US$8.33–US$8.61.
+# Directive 028AB HARD STOP — two local opaque-repair preflights failed (30/07/2026)
+
+Attempt 1 and the single authorised attempt 2 both failed the required 100%/200% source-art gate. The generated local patches remain visibly rectangular/repeated rather than native leaf silhouettes: loc3 shows repeated teal blocks with straight internal rows; loc1 shows a hard horizontal band and repeated texture across the stained span. No D028AB runtime integration, long capture, regression, commit, push or publication was performed. D028Q product presentation remains restored and frozen. Failed assets, crops, receipt and builder are preserved under `Art/2026-07-30 - Directive 028AB/`; PM decision required before any further strategy.

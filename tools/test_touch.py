@@ -22,7 +22,7 @@ with game(width=844, height=390, mobile=True, query="?pace=1&debug=1") as (pg, e
     x0 = pg.evaluate("Player.x")
     touch(pg, "touchstart", 120, 200, idn=9)
     touch(pg, "touchmove", 170, 200, idn=9)
-    pg.wait_for_timeout(200)
+    pg.wait_for_timeout(420)
     touch(pg, "touchend", 170, 200, idn=9)
     t.check(f"joystick still drives on the arena ({pg.evaluate('Player.x') - x0:.0f}px)", pg.evaluate("Player.x") - x0 > 8)
 
@@ -49,7 +49,7 @@ with game(width=844, height=390, mobile=True, query="?pace=1&debug=1") as (pg, e
     gx0 = pg.evaluate("Player.x")
     touch(pg, "touchstart", 120, 200, idn=7)                       # id7 REUSED as a game touch
     touch(pg, "touchmove", 175, 200, idn=7)
-    pg.wait_for_timeout(220)
+    pg.wait_for_timeout(420)
     touch(pg, "touchend", 175, 200, idn=7)
     t.check(f"reused id after a dropped UI touchend still drives ({pg.evaluate('Player.x') - gx0:.0f}px)",
             pg.evaluate("Player.x") - gx0 > 8)

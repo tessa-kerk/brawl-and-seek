@@ -1,256 +1,178 @@
-"""M1 collision proof — platform-independent.
+"""C9B independent complete-body collision and swept-edge proof."""
 
-Oracle = the immutable source-authority wall/lake masks plus prop circles
-(`box_hits`), never `Arena.collide()`. Wall contact is independently rebuilt
-from the locked 43px source-cell rule: the bottom-most real wall pixel in
-each occupied x-column becomes a 7px ground-contact band, with at most 2px
-closing. Every resulting band is retained.
+from __future__ import annotations
 
-Two invariants over a fine grid of positions x 8 dirs:
-  - no-clip: collide() never leaves the player's box inside a wall
-  - slide:   if an axis is geometrically free to move, collide() must move it
-This is geometry, so it holds identically on every device.
-"""
-import math
+import hashlib
 import pathlib
 import sys
 
-import cv2
-import numpy as np
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import c9b_oracle as oracle  # noqa: E402
 from _harness import game, Tally  # noqa: E402
 
-STEP = 6.0
-DIRS = [
-    (1, 0), (-1, 0), (0, 1), (0, -1),
-    (1, 1), (1, -1), (-1, 1), (-1, -1),
-]
-GAME = pathlib.Path(__file__).resolve().parent.parent
-SOURCE_TILE = 43
 
-
-def source_collision_distance():
-    """Return distance-to-solid in immutable source pixels.
-
-    This is deliberately rebuilt from the primary masks rather than importing
-    runtime polygons or the collision builder's output.
-    """
-    wall = cv2.imread(
-        str(GAME / "assets/world/d003-mask-wall.png"),
-        cv2.IMREAD_GRAYSCALE,
-    )
-    lake = cv2.imread(
-        str(GAME / "assets/world/d003-mask-lake.png"),
-        cv2.IMREAD_GRAYSCALE,
-    )
-    if wall is None or lake is None:
-        raise RuntimeError("source-authority collision masks are missing")
-
-    wall_binary = (wall > 20).astype(np.uint8)
-    count, labels, stats, _ = cv2.connectedComponentsWithStats(
-        wall_binary, 8)
-    contact = np.zeros_like(wall_binary)
-    source_h, source_w = wall_binary.shape
-    source_cols = source_w // SOURCE_TILE
-    source_rows = source_h // SOURCE_TILE
-
-    for component in range(1, count):
-        x, y, w, h, area = stats[component]
-        if area < 500:
-            continue
-        col0 = max(0, int(x // SOURCE_TILE))
-        col1 = min(source_cols, int((x + w - 1) // SOURCE_TILE) + 1)
-        row0 = max(0, int(y // SOURCE_TILE))
-        row1 = min(source_rows, int((y + h - 1) // SOURCE_TILE) + 1)
-        for row in range(row0, row1):
-            for col in range(col0, col1):
-                xa = max(x, col * SOURCE_TILE)
-                xb = min(x + w, (col + 1) * SOURCE_TILE)
-                ya = max(y, row * SOURCE_TILE)
-                yb = min(y + h, (row + 1) * SOURCE_TILE)
-                for xx in range(int(xa), int(xb)):
-                    ys = np.where(labels[:, xx] == component)[0]
-                    ys = ys[(ys >= ya) & (ys < yb)]
-                    if len(ys):
-                        yy = int(ys.max())
-                        contact[max(0, yy - 6):yy + 1, xx] = 1
-
-    # A 5px kernel closes gaps by no more than 2px in either direction.
-    contact = cv2.morphologyEx(
-        contact, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-    solid = np.maximum(contact, (lake > 20).astype(np.uint8))
-    free = (1 - solid).astype(np.uint8)
-    return cv2.distanceTransform(free, cv2.DIST_L2, 5)
-
-
-# The shipped field is a deterministic 1/16-source-pixel format. Quantise the
-# independently rebuilt oracle to that published format before sampling it;
-# this checks the real asset contract without importing the runtime PNG.
-SOURCE_DISTANCE = (
-    np.rint(source_collision_distance() * 16).astype(np.uint16) / 16.0
+EXPECTED_FROZEN_SDF_SHA = (
+    "9838ec991763da89d1fe79fcbf4bc973f5930e8baaa34fa67bc54783c3ba77f1"
 )
-SOURCE_H, SOURCE_W = SOURCE_DISTANCE.shape
 
 
-def source_distance_at(source_x, source_y):
-    """Bilinear distance at a continuous source coordinate.
-
-    Nearest-pixel sampling creates a one-pixel staircase and Python/JavaScript
-    disagree at exact .5 ties. Blending the four independent oracle samples
-    gives one continuous, language-independent collision surface.
-    """
-    source_x = min(SOURCE_W - 1, max(0.0, source_x))
-    source_y = min(SOURCE_H - 1, max(0.0, source_y))
-    x0 = int(math.floor(source_x))
-    y0 = int(math.floor(source_y))
-    x1 = min(SOURCE_W - 1, x0 + 1)
-    y1 = min(SOURCE_H - 1, y0 + 1)
-    tx = source_x - x0
-    ty = source_y - y0
-    top = SOURCE_DISTANCE[y0, x0] * (1 - tx) + SOURCE_DISTANCE[y0, x1] * tx
-    bottom = SOURCE_DISTANCE[y1, x0] * (1 - tx) + SOURCE_DISTANCE[y1, x1] * tx
-    return float(top * (1 - ty) + bottom * ty)
-
-
-with game() as (pg, errs):
-    T = pg.evaluate("Arena.T")
-    h = pg.evaluate("Player.h")
-    cols = pg.evaluate("Arena.cols")
-    rows = pg.evaluate("Arena.rows")
-    props = pg.evaluate(
-        "Arena.props.map(({id,kind,x,y,radius})=>({id,kind,x,y,radius}))")
-    W, H = cols * T, rows * T
-
-    def box_hits(x, y):
-        source_x = x * SOURCE_TILE / T
-        source_y = y * SOURCE_TILE / T
-        source_radius = h * SOURCE_TILE / T
-        if (source_x - source_radius < 0
-                or source_y - source_radius < 0
-                or source_x + source_radius >= SOURCE_W
-                or source_y + source_radius >= SOURCE_H):
-            return True
-        if source_distance_at(source_x, source_y) < source_radius - 0.01:
-            return True
-        for prop in props:
-            if math.hypot(x - prop["x"], y - prop["y"]) < (
-                    h + prop["radius"] - 0.01):
-                return True
-        return False
-
-    starts = []
-    x = T * 0.5
-    while x < W - T * 0.4:
-        y = T * 0.5
-        while y < H - T * 0.4:
-            if not box_hits(x, y):
-                starts.append((round(x, 2), round(y, 2)))
-            y += 100
-        x += 100
-    cases = [
-        [px, py, sx * STEP, sy * STEP]
-        for (px, py) in starts
-        for (sx, sy) in DIRS
-    ]
-    res = pg.evaluate(
-        "(([cs,h])=>cs.map(c=>{"
-        "const p=Arena.collide(c[0],c[1],c[2],c[3],h);"
-        "return [p.x,p.y];}))",
-        [cases, h],
+with game(width=1920, height=1080, query="?v=56-c9b-collision") as (page, errors):
+    tally = Tally()
+    radius = page.evaluate("CFG.playerRadius * Arena.T")
+    tally.check(
+        "independent and runtime player radii agree",
+        abs(radius - oracle.PLAYER_RADIUS) < 1e-9,
     )
 
-    clip = stuckx = stucky = 0
-    y_examples = []
+    # Compare every authored cell centre against the raw-source oracle. This is
+    # deliberately broader than semantic sampling: floor centres near source
+    # lake silhouettes and wall cells whose coarse symbol covers visible floor
+    # are resolved by the ordered physical categories.
+    centre_cases = []
+    for row in range(oracle.ROWS):
+        for col in range(oracle.COLS):
+            x, y = oracle.centre(col, row)
+            centre_cases.append(
+                [x, y, oracle.body_playable(x, y), col, row]
+            )
+    centre_results = page.evaluate(
+        """([cases,radius]) => cases.map(([x,y]) =>
+          Arena.isPlayableBody(x,y,radius))""",
+        [centre_cases, radius],
+    )
+    centre_mismatches = [
+        {
+            "cell": [case[3], case[4]],
+            "expected": case[2],
+            "runtime": actual,
+            "category": oracle.body_category(case[0], case[1]),
+        }
+        for case, actual in zip(centre_cases, centre_results)
+        if case[2] != actual
+    ]
+    print(
+        f"  complete-body centre inventory={len(centre_cases)} "
+        f"mismatches={len(centre_mismatches)} first={centre_mismatches[:5]}"
+    )
+    tally.check(
+        "all 1,350 authored centres match the independent ordered authority",
+        not centre_mismatches,
+    )
+
+    # Every four-neighbour edge is judged at 2-world-pixel increments by the
+    # independent oracle, then compared with the runtime swept-body predicate.
+    edge_cases = []
+    for row in range(oracle.ROWS):
+        for col in range(oracle.COLS):
+            for dc, dr in ((1, 0), (0, 1)):
+                next_col, next_row = col + dc, row + dr
+                if next_col >= oracle.COLS or next_row >= oracle.ROWS:
+                    continue
+                start = oracle.centre(col, row)
+                end = oracle.centre(next_col, next_row)
+                edge_cases.append(
+                    [
+                        start[0],
+                        start[1],
+                        end[0],
+                        end[1],
+                        oracle.swept_body_valid(*start, *end),
+                        col,
+                        row,
+                        next_col,
+                        next_row,
+                    ]
+                )
+    edge_results = page.evaluate(
+        """([cases,radius]) => cases.map(([x0,y0,x1,y1]) =>
+          Arena.sweptPlayableEdge(x0,y0,x1,y1,radius))""",
+        [edge_cases, radius],
+    )
+    edge_mismatches = [
+        {
+            "edge": [case[5:7], case[7:9]],
+            "expected": case[4],
+            "runtime": actual,
+        }
+        for case, actual in zip(edge_cases, edge_results)
+        if case[4] != actual
+    ]
+    print(
+        f"  four-neighbour swept edges={len(edge_cases)} "
+        f"mismatches={len(edge_mismatches)} first={edge_mismatches[:5]}"
+    )
+    tally.check(
+        "every four-neighbour edge matches the independent swept-body oracle",
+        not edge_mismatches,
+    )
+
+    # Move from every independently reachable centre in four cardinal
+    # directions. The result may slide or stop, but it may never finish inside
+    # a blocker; an independently free destination must receive real movement.
+    reachable = oracle.reachable_component((27, 8))
+    move_cases = []
+    step = 6.0
+    for col, row in sorted(reachable):
+        x, y = oracle.centre(col, row)
+        for dx, dy in ((step, 0), (-step, 0), (0, step), (0, -step)):
+            move_cases.append(
+                [
+                    x,
+                    y,
+                    dx,
+                    dy,
+                    oracle.body_playable(x + dx, y + dy),
+                ]
+            )
+    move_results = page.evaluate(
+        """([cases,radius]) => cases.map(([x,y,dx,dy]) => {
+          const p=Arena.collide(x,y,dx,dy,radius);
+          return [p.x,p.y];
+        })""",
+        [move_cases, radius],
+    )
     clip_examples = []
-    for (px, py, dx, dy), (rx, ry) in zip(cases, res):
-        if box_hits(rx, ry):
-            clip += 1
-            if len(clip_examples) < 5:
-                clip_examples.append(((px, py, dx, dy), (rx, ry)))
-            continue
-        if (dx != 0 and not box_hits(px + dx, py)
-                and abs(rx - px) <= 0.5 * STEP):
-            stuckx += 1
-        if (dy != 0 and not box_hits(rx, py + dy)
-                and abs(ry - py) <= 0.5 * STEP):
-            stucky += 1
-            if len(y_examples) < 3:
-                y_examples.append(((px, py, dx, dy), (rx, ry)))
-
-    t = Tally()
-    source_samples = [
-        (1432.0, 1096.5),
-        (1311.25, 451.75),
-        (1086.4, 1159.6),
-        (858.5, 19.5),
-    ]
-    expected_samples = [
-        source_distance_at(source_x, source_y)
-        for source_x, source_y in source_samples
-    ]
-    runtime_samples = pg.evaluate(
-        "(([samples,T])=>samples.map(([sx,sy])=>"
-        "Arena.sdfDistanceAt(sx*T/43,sy*T/43)))",
-        [source_samples, T],
-    )
-    sample_delta = max(
-        abs(expected - runtime)
-        for expected, runtime in zip(expected_samples, runtime_samples)
-    )
+    stuck_examples = []
+    for case, result in zip(move_cases, move_results):
+        x, y, dx, dy, independently_free = case
+        rx, ry = result
+        if not oracle.body_playable(rx, ry):
+            clip_examples.append([case, result, oracle.body_category(rx, ry)])
+        if independently_free and abs(rx - x) + abs(ry - y) < step * 0.5:
+            stuck_examples.append([case, result])
     print(
-        f"  bilinear samples expected={expected_samples} "
-        f"runtime={runtime_samples} max delta={sample_delta:.6f}"
+        f"  movement cases={len(move_cases)} clips={len(clip_examples)} "
+        f"false blockers={len(stuck_examples)} "
+        f"first_clip={clip_examples[:3]} first_stuck={stuck_examples[:3]}"
     )
-    t.check(
-        "continuous SDF: runtime matches independent bilinear samples",
-        sample_delta < 1e-6,
-    )
-    print(
-        f"  {len(starts)} positions x 8 dirs = {len(cases)} cases  "
-        f"(corridor {T}px, box {2*h:.1f}px)"
-    )
-    if y_examples:
-        print(f"  sample blocked-Y cases: {y_examples}")
-    if clip_examples:
-        print(f"  sample clip cases: {clip_examples}")
-    t.check("no-clip: collide never ends inside a wall or prop", clip == 0)
-    t.check("slide: free X axis always moves", stuckx == 0)
-    t.check("slide: free Y axis always moves", stucky == 0)
-
-    # Explicitly prove that the real grid edge stops the player without a
-    # decorative border-wall ring.
-    edge_starts = [
-        (x, y) for (x, y) in starts
-        if (math.floor((x - h) / T) <= 0
-            or math.floor((x + h) / T) >= cols - 1
-            or math.floor((y - h) / T) <= 0
-            or math.floor((y + h) / T) >= rows - 1)
-    ]
-    edge_cases = [
-        [px, py, sx * STEP, sy * STEP]
-        for (px, py) in edge_starts
-        for (sx, sy) in DIRS
-    ]
-    edge_res = pg.evaluate(
-        "(([cs,h])=>cs.map(c=>{"
-        "const p=Arena.collide(c[0],c[1],c[2],c[3],h);"
-        "return [p.x,p.y];}))",
-        [edge_cases, h],
-    )
-    out_of_bounds = sum(
-        1 for (rx, ry) in edge_res
-        if (rx - h < -0.5 or rx + h > W + 0.5
-            or ry - h < -0.5 or ry + h > H + 0.5)
-    )
-    print(
-        f"  edge-of-map: {len(edge_starts)} boundary-adjacent positions "
-        f"x 8 dirs = {len(edge_cases)} cases"
-    )
-    t.check(
-        "edge-of-map: the true grid boundary always stops the box "
-        "(no border wall needed)",
-        out_of_bounds == 0,
+    tally.check("movement never ends inside a complete-body blocker", not clip_examples)
+    tally.check(
+        "every independently free cardinal move receives movement",
+        not stuck_examples,
     )
 
-    t.finish("collision", errs)
+    # The real top boundary is body-based, not a symbolic destination rule.
+    top_y = oracle.PLAYABLE_TOP + radius + 0.02
+    top_x = oracle.centre(28, 3)[0]
+    top_result = page.evaluate(
+        """([x,y,radius]) => Arena.collide(x,y,0,-20,radius)""",
+        [top_x, top_y, radius],
+    )
+    tally.check(
+        "complete body cannot enter decorative rows 0-2",
+        top_result["y"] - radius >= oracle.PLAYABLE_TOP - 1e-6,
+    )
+    tally.check(
+        "upper row-3 grass corridor remains continuous left/right",
+        all(
+            oracle.edge_open(col, 3, col + 1, 3)
+            for col in range(16, 41)
+        ),
+    )
+
+    # C8's field stays byte-frozen as historical evidence, but it is no longer
+    # allowed to override the C9B ordered composite.
+    field_sha = hashlib.sha256(oracle.FIELD_PATH.read_bytes()).hexdigest()
+    tally.check("historical D028B SDF bytes remain frozen", field_sha == EXPECTED_FROZEN_SDF_SHA)
+
+    tally.finish("collision", errors)

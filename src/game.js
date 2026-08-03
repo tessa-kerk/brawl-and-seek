@@ -137,8 +137,8 @@
       x0: -offX / scale, y0: -offY / scale,
       x1: (cssW - offX) / scale, y1: (cssH - offY) / scale,
     };
-    if (window.Assets && Assets.get('world_plate') && Arena.resetBushTreatmentFrame) Arena.resetBushTreatmentFrame();
-    if (window.Assets && Assets.get('world_plate') && Arena.drawOccupiedBushTreatment) Arena.drawOccupiedBushTreatment(ctx);
+    if (window.Assets && Assets.get('world_plate') && Arena.drawOccupiedBushTreatment && Round.phase !== 'over') Arena.drawOccupiedBushTreatment(ctx);
+    if (Round.phase === 'over' && Arena.resetBushTreatmentFrame) Arena.resetBushTreatmentFrame();
     Arena.draw(ctx, tSec, bleed);                    // atomic native world canvas is the sole ground source
     FX.draw(ctx);
     if (maker) Arena.drawCamoOverlay(ctx);
@@ -154,11 +154,14 @@
     const drawables = (window.Assets && Assets.get('world_plate')) ? Arena.plateForegroundDrawables() : (Arena.isTruthPatch
       ? Arena.truthPatchDrawables()
       : Arena.wallDrawables().concat(Arena.bushCanopyDrawables(), Arena.propDrawables()));
-    for (const d of Hiders.list) drawables.push({ y: d.y + d.r, draw: (c) => Render.drawHider(c, d, tSec, false) });
-    for (const s of Seekers.list) drawables.push({ y: s.y + s.r, draw: (c) => Render.drawSeeker(c, s, tSec) });
-    drawables.push({ y: Player.y + Player.r, draw: (c) => Render.drawPlayer(c, tSec) });
+    if (Round.phase !== 'over') {
+      for (const d of Hiders.list) drawables.push({ y: d.y + d.r, draw: (c) => Render.drawHider(c, d, tSec, false) });
+      for (const s of Seekers.list) drawables.push({ y: s.y + s.r, draw: (c) => Render.drawSeeker(c, s, tSec) });
+      drawables.push({ y: Player.y + Player.r, draw: (c) => Render.drawPlayer(c, tSec) });
+    }
     drawables.sort((a, b) => a.y - b.y);
     for (const d of drawables) d.draw(ctx);
+    if (window.Assets && Assets.get('world_plate') && Arena.drawCanopyAfterActors) Arena.drawCanopyAfterActors(ctx);
     if (window.Debug && Debug.on) { Arena.drawCollisionOverlay(ctx); Arena.drawPropColliders(ctx); }
 
     // Map Maker's "which surfaces camouflage you" scrim (M3, signed off) now
@@ -283,6 +286,7 @@
   }
 
   function newRound() {
+    if (Arena.clearBushTreatmentForNewRound) Arena.clearBushTreatmentForNewRound();
     Round.reset();
     Reveal.hidePanel();
     lastPhase = 'hide'; bannerT = 0; bonusArmed = false;

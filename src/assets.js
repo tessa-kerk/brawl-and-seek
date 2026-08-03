@@ -12,7 +12,12 @@
   world_d025_bush_foreground: 'assets/world/v55-d028ag-repaired-foreground-2150x1161-c8-v2.png',
     world_d025_leaf_mask: 'assets/world/v55-d025-leaf-mask-2150x1161.png',
     world_d028e_leaf_alpha: 'assets/world/v55-d028ag-bush-only-alpha-c8-v2.png',
-    world_d028i_leaf_alpha: 'assets/world/v55-d028ag-bush-only-alpha-c8-v2.png',
+    // SET ASIDE (Pass 0 punch list item 2b, 04-08-2026): world_d028i_leaf_alpha pointed at
+    // the exact same file as world_d028e_leaf_alpha above and was never referenced by that
+    // key anywhere in the codebase (confirmed by repo-wide search) — an unused duplicate
+    // preload of an asset already loaded under the d028e key. Commented rather than deleted
+    // per the reboot plan's hard line ("no deletes, set aside instead"). See PASS0-RECORD.md.
+    // world_d028i_leaf_alpha: 'assets/world/v55-d028ag-bush-only-alpha-c8-v2.png',
     world_leaf_owner_atlas: 'assets/world/v55-d028ag-leaf-owner-atlas-c8-v2.png',
       bones_skull: 'assets/world/v53a-fossil-skull.png',
       bones_ribs: 'assets/world/v53a-fossil-ribs.png',

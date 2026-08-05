@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Brawl & Seek">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/fonts.css?v=57">
-<link rel="stylesheet" href="css/main.css?v=57">
+<link rel="stylesheet" href="css/fonts.css?v=58">
+<link rel="stylesheet" href="css/main.css?v=58">
 </head>
 <body>
   <!-- Landscape-only (Concept Brief fidelity rule 3g), but no rotate prompt
@@ -160,26 +160,40 @@
     <div class="disclaimer">Fan concept by Tessa Kerk - unofficial, not endorsed by Supercell - <a href="https://www.supercell.com/fan-content-policy" target="_blank" rel="noopener">Fan Content Policy</a></div>
   </div>
 
-  <script src="src/config.js?v=57"></script>
-  <script src="src/assets.js?v=57"></script>
-  <script src="data/arena.js?v=57"></script>
-  <script src="data/collision.js?v=57"></script>
-  <script src="data/tuning.js?v=57"></script>
-  <script src="src/input.js?v=57"></script>
-  <script src="src/world.js?v=57"></script>
-  <script src="src/arena.js?v=57"></script>
-  <script src="src/ai.js?v=57"></script>
-  <script src="src/fx.js?v=57"></script>
-  <script src="src/player.js?v=57"></script>
-  <script src="src/tag.js?v=57"></script>
-  <script src="src/hider.js?v=57"></script>
-  <script src="src/seeker.js?v=57"></script>
-  <script src="src/round.js?v=57"></script>
-  <script src="src/render.js?v=57"></script>
-  <script src="src/reveal.js?v=57"></script>
-  <script src="src/maker.js?v=57"></script>
-  <script src="src/pace.js?v=57"></script>
-  <script src="src/debug.js?v=57"></script>
-  <script src="src/game.js?v=57"></script>
+  <!-- Implementation Session 1 (05-08-2026), Gate 0 item 3 / A18 §§C1/C8:
+       corrected staged-bundle boot order. data/arena.js must run BEFORE
+       bundle-select.js (it defines the two literal bundles bundle-select.js
+       chooses between); bundle-select.js must run BEFORE every downstream
+       consumer of window.ARENA/window.ARENA_BUNDLE, including src/assets.js
+       (Gate 0 item 1 — asset loading must follow bundle IDENTITY, never its
+       own independent ?blockout=1 check) and src/arena.js (whose IIFE
+       freezes const closures the instant it parses — see A18 §C1's "why the
+       old §4.1 order was impossible"). blockout-validate.js's async
+       fetch+hash work starts as early as useful, right after assets.js,
+       so it runs in parallel with image preload; its result is only
+       consumed later, by game.js's boot(). -->
+  <script src="src/config.js?v=58"></script>
+  <script src="data/arena.js?v=58"></script>
+  <script src="src/bundle-select.js?v=58"></script>
+  <script src="src/assets.js?v=58"></script>
+  <script src="src/blockout-validate.js?v=58"></script>
+  <script src="data/collision.js?v=58"></script>
+  <script src="data/tuning.js?v=58"></script>
+  <script src="src/input.js?v=58"></script>
+  <script src="src/world.js?v=58"></script>
+  <script src="src/arena.js?v=58"></script>
+  <script src="src/ai.js?v=58"></script>
+  <script src="src/fx.js?v=58"></script>
+  <script src="src/player.js?v=58"></script>
+  <script src="src/tag.js?v=58"></script>
+  <script src="src/hider.js?v=58"></script>
+  <script src="src/seeker.js?v=58"></script>
+  <script src="src/round.js?v=58"></script>
+  <script src="src/render.js?v=58"></script>
+  <script src="src/reveal.js?v=58"></script>
+  <script src="src/maker.js?v=58"></script>
+  <script src="src/pace.js?v=58"></script>
+  <script src="src/debug.js?v=58"></script>
+  <script src="src/game.js?v=58"></script>
 </body>
 </html>

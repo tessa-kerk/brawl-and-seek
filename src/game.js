@@ -3,6 +3,16 @@
  * a 1280-wide desktop down to a 360-wide phone. A debug API (window.Game.pose /
  * pause) lets the capture rig freeze exact frames; ?debug=1 adds the overlay. */
 (function () {
+  // Implementation Session 1 (05-08-2026), A18 §2/§C1 (item 3): same single
+  // source of truth as world.js/arena.js — bundle IDENTITY, set synchronously
+  // by src/bundle-select.js, never a separate ?blockout=1 re-check here
+  // (Gate 0 item 1). Gates the D025 bush-treatment compositor and the
+  // plate-masked foreground drawables so they share the EXACT same on/off
+  // switch as world.js's plate gates — there is no code path where one flips
+  // and the other doesn't (A18 §2's "structural exclusion, not a cosmetic
+  // cover-up").
+  const blockoutActive = !!(window.ARENA_BUNDLE && window.ARENA_BUNDLE.isBlockout);
+
   window.STATE = {
     view: 'event',                                          // 'event' | 'maker'
     repaintTime: CFG.repaintTime,
@@ -137,7 +147,7 @@
       x0: -offX / scale, y0: -offY / scale,
       x1: (cssW - offX) / scale, y1: (cssH - offY) / scale,
     };
-    if (window.Assets && Assets.get('world_plate') && Arena.drawOccupiedBushTreatment && Round.phase !== 'over') Arena.drawOccupiedBushTreatment(ctx);
+    if (window.Assets && Assets.get('world_plate') && !blockoutActive && Arena.drawOccupiedBushTreatment && Round.phase !== 'over') Arena.drawOccupiedBushTreatment(ctx);
     if (Round.phase === 'over' && Arena.resetBushTreatmentFrame) Arena.resetBushTreatmentFrame();
     Arena.draw(ctx, tSec, bleed);                    // atomic native world canvas is the sole ground source
     FX.draw(ctx);
@@ -151,7 +161,7 @@
     // ONLY (Concept Brief rule 3d) — collision, mechanics and the fit
     // geometry are untouched; this changes what's painted where, not what
     // collides or scores. See Arena.wallDrawables() for the wall side.
-    const drawables = (window.Assets && Assets.get('world_plate')) ? Arena.plateForegroundDrawables() : (Arena.isTruthPatch
+    const drawables = (window.Assets && Assets.get('world_plate') && !blockoutActive) ? Arena.plateForegroundDrawables() : (Arena.isTruthPatch
       ? Arena.truthPatchDrawables()
       : Arena.wallDrawables().concat(Arena.bushCanopyDrawables(), Arena.propDrawables()));
     if (Round.phase !== 'over') {
@@ -161,7 +171,7 @@
     }
     drawables.sort((a, b) => a.y - b.y);
     for (const d of drawables) d.draw(ctx);
-    if (window.Assets && Assets.get('world_plate') && Arena.drawCanopyAfterActors) Arena.drawCanopyAfterActors(ctx);
+    if (window.Assets && Assets.get('world_plate') && !blockoutActive && Arena.drawCanopyAfterActors) Arena.drawCanopyAfterActors(ctx);
     if (window.Debug && Debug.on) { Arena.drawCollisionOverlay(ctx); Arena.drawPropColliders(ctx); }
 
     // Map Maker's "which surfaces camouflage you" scrim (M3, signed off) now
@@ -345,6 +355,30 @@
     requestAnimationFrame(frame);
   }
 
+  // A18 §4.2 / §C1 step (vi) / Gate 0: on staged-bundle validation failure,
+  // boot STOPS with an unmistakable, full-screen error — it never silently
+  // serves the old arena while a ?blockout=1 tab sits open (the exact
+  // QA-signs-off-the-wrong-build risk the corrected spec closes). Rendered
+  // with plain DOM/inline styles, not canvas — must be visible even though
+  // start() (and therefore the whole render loop) never runs.
+  function showFatalStagingError(reason) {
+    console.error('BLOCKOUT STAGING VALIDATION FAILED — boot stopped, start() never called. Reason:', reason);
+    const el = document.createElement('div');
+    el.id = 'blockout-fatal-error';
+    el.setAttribute('style', [
+      'position:fixed', 'inset:0', 'z-index:99999', 'background:#3a0d16', 'color:#F6F4EF',
+      "font:16px/1.5 'Nunito Sans', ui-monospace, monospace", 'display:flex', 'flex-direction:column',
+      'align-items:center', 'justify-content:center', 'text-align:center', 'padding:24px', 'gap:12px',
+    ].join(';'));
+    const esc = (s) => String(s == null ? '' : s).replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
+    el.innerHTML =
+      '<div style="font:bold 28px \'Lilita One\', ui-monospace, monospace; color:#FF4FA0;">STAGING VALIDATION FAILED</div>' +
+      '<div>The staged (<code>?blockout=1</code>) arena bundle failed its fail-closed integrity check and will not run.</div>' +
+      '<div style="opacity:.85; max-width:640px; font-family:ui-monospace, monospace; font-size:13px;">' + esc(reason) + '</div>' +
+      '<div style="opacity:.6;">Deliberate, per A18 §4.2 / Gate 0: a mismatch never silently falls back to the ordinary arena.</div>';
+    document.body.appendChild(el);
+  }
+
   function boot() {
     const fonts = (document.fonts && document.fonts.load)
       ? Promise.race([
@@ -353,8 +387,17 @@
       ])
       : Promise.resolve();
     const assets = window.Assets?.ready || Promise.resolve({ ok: true });
-    Promise.all([fonts, assets]).then(([, state]) => {
-      if (state && state.ok === false) console.warn('Some approved art failed to decode; using safe fallback.', state.failed);
+    // A18 §C1 step (v): extends the 2-promise Promise.all to 3. On the
+    // ordinary (non-blockout) path, __blockoutValidation resolves {ok:true}
+    // immediately (blockout-validate.js's own early-return) — zero added
+    // latency, unaffected behaviour.
+    const blockoutValidation = window.__blockoutValidation || Promise.resolve({ ok: true });
+    Promise.all([fonts, assets, blockoutValidation]).then(([, assetState, blockoutState]) => {
+      if (assetState && assetState.ok === false) console.warn('Some approved art failed to decode; using safe fallback.', assetState.failed);
+      if (blockoutState && blockoutState.ok === false) {
+        showFatalStagingError(blockoutState.reason);
+        return; // start() is NEVER called on validation failure.
+      }
       start();
     });
   }

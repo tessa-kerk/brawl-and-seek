@@ -69,7 +69,24 @@
     '....WWW....................................WWW....','..WWWWWW..................................WWWWWW..','..WWWWWW..................................WWWWWW..','...WWWW...................................WWWWWW..','............................................WW....',
     '..................................................','.......................WWW........................','.....................WWWWWWW......................','.................WW..WWWWWWW......................','.....................WWWWWWW......................','........WWW...........WWWW........................','.......WWWW.......................................','.......WWWW.......................................','..............WWW.................................','.............WWWWW................................','............WWWWWWWW.....................WWWW.....','...........WWWWWWWWW....................WWWWWWW...','............WWWWWWWW....................WWWWWWW...','.............WWWWW......................WWWWWW....','...............W..........................WWWW....','...........................................WW.....','..................................................'
   ];
-  const isDecorative = (c, r) => inBounds(c, r) && r <= 2;
+  // Gate 0 item 1 (bundle identity = sole source of truth) / A18 §C2: read
+  // ONCE, here, from window.ARENA_BUNDLE (set synchronously by
+  // src/bundle-select.js, which runs before this file — see index.html
+  // script order). Nothing below re-checks ?blockout=1 independently.
+  const blockoutActive = !!(window.ARENA_BUNDLE && window.ARENA_BUNDLE.isBlockout);
+  // BOUNDARY sources the decorative-row exclusion from whichever bundle was
+  // selected, instead of a hardcoded "3". ARENA_ORDINARY.boundaryPolicy is
+  // { decorativeRows: 3 }, byte-identical in behaviour to the old hardcoded
+  // rule (r<=2 ⟺ r<3); ARENA_BLOCKOUT_CANDIDATE.boundaryPolicy is
+  // { decorativeRows: 0 } per the adopted policy (amend_common.py's
+  // BOUNDARY_POLICY). Every consumer below (isSolid, bodyInsidePlayableBounds,
+  // the movement clamps in collide(), tileBlocked, free/hide-tile generation
+  // via ensureNavigation's calls to tileBlocked, and the debug overlays)
+  // already funnels through isDecorative/PLAYABLE_TOP and inherits the
+  // active policy automatically — confirmed line-by-line, see A18 §C2 /
+  // IMPL1-RECORD.md.
+  const BOUNDARY = ARENA.boundaryPolicy || { decorativeRows: 3 };
+  const isDecorative = (c, r) => inBounds(c, r) && r < BOUNDARY.decorativeRows;
   const isCorridorOpen = () => false;
   const isWall  = (c, r) => inBounds(c, r) && grid[r][c] === '#';
   const isWater = (c, r) => inBounds(c, r) && grid[r][c] === '~';
@@ -85,7 +102,7 @@
     ...p, x: p.x * T / 43, y: p.y * T / 43, radius: p.radius * T / 43,
   }));
   const EPS = 0.01;
-  const PLAYABLE_TOP = 3 * T;
+  const PLAYABLE_TOP = BOUNDARY.decorativeRows * T;
   let sourceMaskCache = null;
   function shapeHitCircle(x,y,h){
     const shapes=(window.COLLISION&&COLLISION.shapes)||[];
@@ -117,9 +134,15 @@
   // function sdfHitCircle(x,y,h){const d=sdfDistanceAt(x,y); if(d===null) return true; return d < h*43/T - SDF_EPS_SOURCE;}
   function tileOfSafe(x,y){return {c:Math.floor(x/T),r:Math.floor(y/T)};}
   function sourceMaskData() {
-    const wall = window.Assets && Assets.get('world_mask_wall');
-    const lake = window.Assets && Assets.get('world_mask_lake');
-    const foliage = window.Assets && Assets.get('world_d025_bush_foreground');
+    // Gate 0 item 1: mask-key selection follows blockoutActive (bundle
+    // identity), never a separate ?blockout=1 check. Ordinary path reads the
+    // exact same keys as before this session — byte-unaffected.
+    const wallKey = blockoutActive ? 'blockout_mask_wall' : 'world_mask_wall';
+    const lakeKey = blockoutActive ? 'blockout_mask_lake' : 'world_mask_lake';
+    const foliageKey = blockoutActive ? 'blockout_mask_foliage' : 'world_d025_bush_foreground';
+    const wall = window.Assets && Assets.get(wallKey);
+    const lake = window.Assets && Assets.get(lakeKey);
+    const foliage = window.Assets && Assets.get(foliageKey);
     if (!wall || !lake || !foliage || !wall.complete || !lake.complete || !foliage.complete) return null;
     if (sourceMaskCache && sourceMaskCache.wall === wall && sourceMaskCache.lake === lake
         && sourceMaskCache.foliage === foliage) return sourceMaskCache;
@@ -206,7 +229,12 @@
       const p = centre(c, r);
       if (isPlayableBody(p.x, p.y, h)) return p;
     }
-    for (let r = 3; r < rows; r++) for (let c = 0; c < cols; c++) {
+    // A18 §C2 / Gate 0 item 3: this was a THIRD, independently-hardcoded "3"
+    // — separate from isDecorative/PLAYABLE_TOP, and would have kept
+    // skipping rows 0-2 in the fallback scan even under blockout mode
+    // (decorativeRows:0) if left as-is. Now inherits BOUNDARY like every
+    // other consumer.
+    for (let r = BOUNDARY.decorativeRows; r < rows; r++) for (let c = 0; c < cols; c++) {
       const p = centre(c, r);
       if (isPlayableBody(p.x, p.y, h)) return p;
     }
@@ -517,6 +545,10 @@
 
   window.Arena = {
     T, cols, rows, W, H, grid, isSolid, isSolidAt, isPlayableBody, sweptPlayableEdge, tileBlocked, isWall, isWater, isBush, isDecorative, isCorridorOpen, bushMaskCoverage, bushCellsForBody, props: PROP_COLLIDERS,
+    // Exposed for testability (Gate 0's automated promotion simulation +
+    // boundary-policy tests) — read-only introspection of the bundle
+    // identity/boundary policy this Arena instance was built from.
+    blockoutActive, boundaryPolicy: BOUNDARY, PLAYABLE_TOP,
     debugShiftProp(id,dx,dy){const p=PROP_COLLIDERS.find(q=>q.id===id);if(!p)return false;p.x+=dx;p.y+=dy;return true;},
     spawn, safeActorPosition, collide, camoSurface, draw, drawPropColliders, drawCollisionOverlay, drawLegalityOverlay, roundRect, roundRectPath,
     freeTiles, hideTiles, centre, tileOf, path, pick, drawCamoOverlay, typeAt, wallDrawables, bushCanopyDrawables, propDrawables, truthPatchDrawables,

@@ -24,9 +24,19 @@ function createWorld(deps) {
   // Pass 0 extraction: read/written only by the functions below, never by arena.js's
   // collision/navigation code. See PASS0-RECORD.md.
   let plateLayerCache = null, bushCoverAlpha = 0, bushCoverKey = '', occupiedTargetCache = new Map(), maskAlphaCache = new Map(), bushComponentTextureCache = null, bushWorldLayerCache = null, occupiedBushCells = new Set(), bushTreatmentCache = null;
+  // Implementation Session 1 (05-08-2026), A18 §2/§C1 (item 3): a single
+  // blockoutActive boolean, sourced from bundle IDENTITY (window.ARENA_BUNDLE,
+  // set synchronously by src/bundle-select.js — Gate 0 item 1, never a
+  // separate ?blockout=1 re-check here), OR'd into the world_plate check at
+  // both call sites below. This disables the OLD baked plate structurally
+  // under blockout mode and falls through to the already-existing,
+  // already-grid-driven procedural renderer (drawWater/drawDecals/the
+  // checker floor) at zero art cost — it does not remove or unload the
+  // world_plate asset; the ordinary path is byte-unaffected.
+  const blockoutActive = !!(window.ARENA_BUNDLE && window.ARENA_BUNDLE.isBlockout);
   function draw(ctx, t, bleed) {
     drawGround(ctx, bleed || { x0: 0, y0: 0, x1: W, y1: H });
-    if (window.Assets && Assets.get('world_plate')) { return; }
+    if (window.Assets && Assets.get('world_plate') && !blockoutActive) { return; }
     if (truthMode) {
       drawTruthLake(ctx, t);
     } else {
@@ -54,7 +64,7 @@ function createWorld(deps) {
    * rectangle edge once the ground bleeds past it). */
   function drawGround(ctx, bleed) {
     const plate = window.Assets && Assets.get('world_plate');
-    if (plate) {
+    if (plate && !blockoutActive) {
       drawAtomicWorld(ctx);
       return;
     }

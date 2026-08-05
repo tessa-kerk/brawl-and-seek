@@ -26,6 +26,17 @@
     tag_icon: 'assets/ui/tag_icon.png',
     camo_icon: 'assets/ui/camo_icon.png',
   };
+  // Gate 0 item 1 / A18 §C1 step (iii): conditional blockout-mask specs.
+  // Gated on BUNDLE IDENTITY (window.ARENA_BUNDLE, set synchronously by
+  // src/bundle-select.js, which runs before this file — see index.html script
+  // order) — NEVER an independent re-read of ?blockout=1 here. The ordinary
+  // path never pays this fetch cost: these 3 extra images are only added to
+  // the preload map when the selected bundle is actually 'blockout'.
+  if (window.ARENA_BUNDLE && window.ARENA_BUNDLE.isBlockout) {
+    specs.blockout_mask_wall = 'assets/world/blockout/blockout-mask-wall.png';
+    specs.blockout_mask_lake = 'assets/world/blockout/blockout-mask-lake.png';
+    specs.blockout_mask_foliage = 'assets/world/blockout/blockout-mask-foliage.png';
+  }
   const imgs = {};
   const settled = [];
   for (const k in specs) {

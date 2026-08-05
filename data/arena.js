@@ -62,7 +62,25 @@
  * structure, real prop types (stump/barrels/bones) and correct floor
  * texture replace guesses.
  */
-window.ARENA = {
+// GATE 0 / staged-implementation change (Implementation Session 1, 05-08-2026):
+// this file now defines TWO named bundles instead of one live `window.ARENA`
+// object. `window.ARENA` itself is assigned by the NEW `src/bundle-select.js`
+// (loaded immediately after this file, before any other runtime script reads
+// it — see index.html and A18 §§C1/C8), which selects between them
+// SYNCHRONOUSLY based on bundle identity (never on scattered `?blockout=1`
+// re-checks downstream — Gate 0 item 1). Both bundles carry their own
+// `boundaryPolicy` (Gate 0 item... / A18 §C2) so `src/arena.js` derives its
+// `BOUNDARY` constant from whichever bundle was selected, not a hardcoded
+// three-row rule.
+//
+// ARENA_ORDINARY is BYTE-IDENTICAL in content to the `window.ARENA` object
+// this file used to export directly — same grid, same props, same surfaces —
+// with one addition (`boundaryPolicy`) whose value reproduces today's
+// hardcoded behaviour exactly (`decorativeRows: 3` ⟺ the old `r <= 2` rule).
+// This is the no-flag, no-override default; nothing about the ordinary path
+// changes behaviourally until a future promotion flips
+// `bundle-select.js`'s DEFAULT_BUNDLE_NAME constant.
+window.ARENA_ORDINARY = {
   // 16 wide × 9 tall (was 10×9) — 16:9, PM-cleared widescreen crop. Height
   // unchanged (still the compact scale that fit the mode's tuned pacing;
   // "don't oversize" per the Meccha lesson still applies to depth, just not
@@ -154,4 +172,71 @@ window.ARENA = {
     { id: 'barrel-08', kind: 'barrel', x: 1565, y: 855, radius: 14 },
     { id: 'barrel-09', kind: 'barrel', x: 1357, y: 905, radius: 14 },
   ],
+
+  // Ordinary default: today's shipped rule, unchanged (r<=2 excluded ⟺ r<3).
+  boundaryPolicy: { decorativeRows: 3, id: 'ordinary-3row-default' },
+};
+
+/* ARENA_BLOCKOUT_CANDIDATE — the staged 50×27 Acid Lakes trace, selected only
+ * when the runtime's bundle identity is 'blockout' (via the `?blockout=1`
+ * flag pre-promotion, or the promoted default post-promotion — see
+ * `src/bundle-select.js`). Source: the fully-verified, hash-locked package at
+ * `Art/2026-08-05 - Arena Blockout Package/`:
+ *   - Grid: `01-exact-trace-50x27-PROPOSED-NOT-APPLIED.txt`, sha256
+ *     b011259e62243c7006a87977d6fbeaf5b43eb8c2671c75db9edf4984b111fa2d
+ *     (independently re-parsed and re-hashed this session — matches exactly;
+ *     transcribed programmatically, never hand-typed, to rule out transcription
+ *     error — see IMPL1-RECORD.md).
+ *   - Props: ZERO active (A15/A16/A20/A21's adopted "park all 29" default —
+ *     NOT the amendment's superseded 22-KEEP set). All 29 original stump/
+ *     barrel colliders stay defined on ARENA_ORDINARY.props above, untouched;
+ *     none are ported into this bundle. Reintroduction is explicitly Pass 2
+ *     scope, evidence-gated, not this pass's call.
+ *   - boundaryPolicy: `decorativeRows: 0`, id `amendment-04-08-2026-default`
+ *     — the adopted policy (no blanket top-row exclusion; traced row-0 bush
+ *     is ordinary walkable terrain; true outer world bounds are the only
+ *     boundary). Same id `amend_common.py`'s BOUNDARY_POLICY already uses —
+ *     continuity with the already-adopted policy, not a new invention.
+ *   - surfaces: reuses ARENA_ORDINARY's palette. Pass 2 (visual art, out of
+ *     this session's scope) paints real wall/pool/foliage plate art on top of
+ *     the PERMANENT collision masks; this blockout stage never touches
+ *     palette/art, only geometry + collision + staging plumbing.
+ */
+window.ARENA_BLOCKOUT_CANDIDATE = {
+  grid: [
+    '.bbbb.....bbbbbbbbbbbbbbbb.#######.bbbbbbbbbbbbbb.',
+    '.bbbbb~~~~bbbbbbbbbbbbbbbbb#######bbbbbbbbbbbbbbbb',
+    '.bbbbb~~~#bb.......bbbbb.bbb#####bbb.bbbbb......bb',
+    '.bbb...~~#b.........bbb...bb#####bb...bbb.........',
+    '.bb....~~#b................bb###bb................',
+    '.~b.....~...............##.bbbbbbb.##.............',
+    '.~~.........................bbbbb.............b#..',
+    '.~~~~...............bbbbb...........bbbbb.....b#..',
+    '.~~#~#...~~........bb##bb...........bb##bb....b...',
+    '.bbbb...~~~........bb.##b...........b##.bb........',
+    '.bbbb...~~~..##........#b.bbb...bbb.b#........##..',
+    '.bb...................##b..b.....b..b##...bbb.....',
+    '.b............~~.......bb...........bb...bbbb~~...',
+    '.b...........~~~~..........#.....#.......bbb~~~~..',
+    '.bb.........~~~~~~.........#.....#.......bbb~~~~~.',
+    '.bbb........~~~~~..........#.....#.......bbb~~~~~.',
+    '.bbbb........~~~......bbb................bbb.~~##.',
+    '.bbbb.........##......bbb.bbb...bbb.......bbbbbbb.',
+    '.bbbb..####..........bbbb.bbb...bbb........bbbbbb.',
+    '.bbb......#........bbbbbb...#####...........bbbb..',
+    '.bb................bbbbb...bbbbbbb................',
+    '.b...#..............bbbb...bbbbbbb................',
+    '.b...####.........................................',
+    '.bb...............................................',
+    '.bb..............~~~......~~~...~~~......~~~......',
+    '.bbb.............~~~.....~~~~...~~~~....bb~~......',
+    '.#bbb............###....~~~~~...~~~~~...bbb.......',
+  ],
+
+  surfaces: window.ARENA_ORDINARY.surfaces,
+
+  // Zero-prop adopted authority (A15/A16/A20/A21) — no colliders under blockout.
+  props: [],
+
+  boundaryPolicy: { decorativeRows: 0, id: 'amendment-04-08-2026-default' },
 };

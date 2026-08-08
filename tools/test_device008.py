@@ -5,7 +5,7 @@ from _harness import game,Tally
 EXPECTED_BARREL=(1282,315); ROI=(1175.72,410.90)
 with game(width=844,height=390,mobile=True) as (pg,errs):
  t=Tally(); pg.evaluate("Game.skipHide();Game.pause();document.getElementById('banner').style.display='none'")
- t.check('V58 device stamp is live',pg.evaluate("document.querySelector('.stamp').innerText.includes('V58')"))
+ t.check('V59 device stamp is live',pg.evaluate("document.querySelector('.stamp').innerText.includes('V59')"))
  t.check('source-authority floor remains walkable',pg.evaluate("!Arena.isSolid(15,6) && !Arena.isSolid(18,8)"))
  t.check('source-authority wall contact remains solid',pg.evaluate("Arena.isSolid(2,0) && Arena.isSolid(32,11)"))
  pg.evaluate("Game.pose({col:18,row:4.5,moving:false});Game.resume()")

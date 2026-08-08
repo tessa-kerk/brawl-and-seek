@@ -6,7 +6,8 @@
  * Shows: every raw active touch point (where iOS thinks your fingers are), the
  * stick anchor + current vector, intended vs actually-applied velocity, which
  * axes collision blocked this frame, and the iOS gotchas — preventDefault
- * success, touch-action, and visualViewport offset (Safari toolbar show/hide). */
+ * success, touch-action, visualViewport offset (Safari toolbar show/hide), and
+ * the selected arena bundle identity. */
 (function () {
   let svg, panel, on = false, lastT = 0, fps = 0;
   const SV = 'http://www.w3.org/2000/svg';
@@ -40,6 +41,9 @@
     const d = Input.debug();
     const pd = (Player.dbg) || { tvx: 0, tvy: 0, vx: 0, vy: 0, blockedX: false, blockedY: false, hasInput: false };
     const vv = window.visualViewport;
+    const bundleName = window.ARENA_BUNDLE.name;
+    const bundleIsBlockout = window.ARENA_BUNDLE.isBlockout;
+    const bundleKind = bundleIsBlockout ? 'BLOCKOUT' : 'ORDINARY';
 
     // ---- SVG layer ----
     let g = '';
@@ -69,6 +73,7 @@
     const touchList = d.touches.map((t) => `#${t.id}(${t.x.toFixed(0)},${t.y.toFixed(0)})`).join(' ') || '—';
     panel.textContent = [
       `DEBUG  mode:${d.mode}   fps:${fps}`,
+      `ARENA BUNDLE: ${bundleKind}  name:${bundleName}  isBlockout:${bundleIsBlockout}`,
       `touches(${d.touches.length}): ${touchList}`,
       `anchor: ${d.anchor ? `(${d.anchor.x.toFixed(0)},${d.anchor.y.toFixed(0)})` : '—'}  cur: ${d.cur ? `(${d.cur.x.toFixed(0)},${d.cur.y.toFixed(0)})` : '—'}`,
       `stick vec: (${f2(d.vec.x)},${f2(d.vec.y)})  mag ${d.mag.toFixed(2)}`,

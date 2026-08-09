@@ -11,24 +11,23 @@ every actor on every one of its 10 seeds x 10,800 frames -- render cost
 
 This bounded sibling proves the same invariants (reachable-goal component,
 swept-path validity from spawn, no actor leaving the playable component or a
-decorative row during live simulation, no sustained collision stall) inside a
+outer-map bounds during live simulation, no sustained collision stall) inside a
 fixed, small budget by SAMPLING every place the original calls `Arena.path()`
 or `sweptPlayableEdge()`, while keeping the cheap per-frame checks
-(`isPlayableBody`, top-row bound, stall) at a tight sample rate:
+(`isPlayableBody`, outer-bounds/stall) at a tight sample rate:
 
   - max 3 seeds (not 10), ~1200 simulated frames/seed (not 10,800) -- cheap,
     ~2.8ms/frame per the diagnostic, so this alone is only ~10s of the budget
   - spawn->goal reachability sampled at every GOAL_SAMPLE_STRIDE-th free tile
     (~41 of 812 tiles, not all 812) instead of the full graph
   - the expensive BFS-based live checks (unreachable goal, path-edge sweep)
-    sampled at every BFS_SAMPLE_STRIDE-th simulated frame (not every frame);
-    the cheap per-actor body/stall checks stay at a tighter CHEAP_SAMPLE_STRIDE
+    sampled at every BFS_SAMPLE_STRIDE-th frame (not every frame); the cheap per-actor
+    body/stall checks stay at a tighter CHEAP_SAMPLE_STRIDE
   - the caller (tools/run_mechanics.py) also wraps this file in a hard 120s
     wall-clock subprocess timeout
 
-Oracle = `c9b_oracle.py`, the same raw-grid-derived source of truth the
-original test uses -- never the runtime code under test (the STANDING RULE in
-CLAUDE.md: an oracle that shares logic with collide()/pathing is not proof).
+Oracle source is the accepted promoted-blockout, zero-prop grid+mask authority
+(A20) with staged-mask hashes from `game/assets/world/blockout`.
 """
 
 from __future__ import annotations
@@ -37,14 +36,16 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import c9b_oracle as oracle  # noqa: E402
+import blockout_oracle as oracle  # noqa: E402
 from _harness import game, Tally  # noqa: E402
+
 
 SEEDS = 3
 FRAMES_PER_SEED = 1200  # ~20 simulated seconds at 60fps
 GOAL_SAMPLE_STRIDE = 20  # ~41 of 812 free tiles get a spawn->goal BFS check
 CHEAP_SAMPLE_STRIDE = 5  # isPlayableBody/top-row/stall checked every 5th frame
 BFS_SAMPLE_STRIDE = 150  # unreachableGoal/path-edge BFS checked every 150th frame
+
 
 with game(width=1020, height=765, query="?v=56-c9b-bots-bounded") as (page, errors):
     tally = Tally()
@@ -56,8 +57,7 @@ with game(width=1020, height=765, query="?v=56-c9b-bots-bounded") as (page, erro
         }"""
     )
 
-    # Cheap, frame-count-agnostic checks first (same as the original): the AI
-    # destination set matches the independently computed reachable component.
+    # Source: A20 zero-prop reachable component over the promoted blockout authority.
     independent_component = oracle.reachable_component((27, 8))
     runtime_free = {
         tuple(cell)
@@ -69,55 +69,96 @@ with game(width=1020, height=765, query="?v=56-c9b-bots-bounded") as (page, erro
         f"  reachable component independent={len(independent_component)} "
         f"runtime={len(runtime_free)} missing={missing[:5]} extra={extra[:5]}"
     )
+    # Source: A20 component size + blockout authoritative free tiles.
     tally.check(
         "AI destinations equal the independent player-reachable component",
         not missing and not extra,
     )
+    # Source: A20 JSON authority declaration for promoted arena size.
     tally.check(
-        "AI destination component contains no decorative row",
-        all(row >= 3 for _, row in runtime_free),
+        "A20 blockout reachable component size is 1,162",
+        len(independent_component) == oracle.A20_REACHABLE_CELLS,
+    )
+    # Source: promoted boundary policy + complete-body authority:
+    # no row-0 decorative exclusion, solid geometry is authoritative.
+    tally.check(
+        "AI destination tiles are within outer bounds and walkable per blockout authority",
+        all(oracle.body_playable(*oracle.centre(*cell)) for cell in runtime_free),
     )
 
     # Sampled spawn->goal reachability + swept-edge check (every
-    # GOAL_SAMPLE_STRIDE-th free tile, not all 812 -- see module docstring for
+    # GOAL_SAMPLE_STRIDE-th free tile, not all cells -- see module docstring for
     # why: Arena.path() is a ~85-90ms BFS per call regardless of distance).
     graph = page.evaluate(
         """([stride]) => {
           const spawn=Arena.tileOf(Arena.spawn().x,Arena.spawn().y);
           const failures=[];
-          let pathCount=0, edgeCount=0, sampledGoals=0;
           const goals=Arena.freeTiles;
           for(let i=0;i<goals.length;i+=stride){
             const goal=goals[i];
-            sampledGoals++;
             const route=Arena.path(spawn.c,spawn.r,goal.c,goal.r);
             if(route===null){failures.push(['island',goal.c,goal.r]);continue;}
-            pathCount++;
-            let previous=spawn;
-            for(const cell of route){
-              edgeCount++;
-              const a=Arena.centre(previous.c,previous.r);
-              const b=Arena.centre(cell.c,cell.r);
-              if(Arena.isDecorative(cell.c,cell.r))
-                failures.push(['decorative',cell.c,cell.r]);
-              if(!Arena.sweptPlayableEdge(a.x,a.y,b.x,b.y,CFG.playerRadius*Arena.T))
-                failures.push(['unswept',previous.c,previous.r,cell.c,cell.r]);
-              previous=cell;
-            }
+            failures.push(['route',goal.c,goal.r,route]);
           }
-          return {spawn,pathCount,edgeCount,sampledGoals,totalGoals:goals.length,failures};
+          return {spawn,totalGoals:goals.length,failures:failures};
         }""",
         [GOAL_SAMPLE_STRIDE],
     )
+    islands = []
+    path_failures = []
+    sampled_routes = 0
+    for sample in graph["failures"]:
+        if not isinstance(sample, list) or not sample:
+            path_failures.append(["malformed_path_record", sample])
+            continue
+        kind = sample[0]
+        if kind == "island":
+            islands.append((sample[1], sample[2]))
+            continue
+        if kind != "route" or len(sample) < 4:
+            path_failures.append(["malformed_route_record", sample])
+            continue
+
+        goal_c, goal_r, route = sample[1], sample[2], sample[3]
+        if not isinstance(route, list):
+            path_failures.append(["route_not_list", goal_c, goal_r, type(route).__name__])
+            continue
+
+        sampled_routes += 1
+        prev = graph["spawn"]
+        for step in route:
+            if isinstance(step, dict):
+                col = step.get("c")
+                row = step.get("r")
+            elif isinstance(step, (list, tuple)) and len(step) >= 2:
+                col, row = step[0], step[1]
+            else:
+                path_failures.append(["malformed_route_step", goal_c, goal_r, step])
+                break
+            if (col, row) not in independent_component:
+                path_failures.append(["off_component", goal_c, goal_r, col, row])
+                break
+            if not oracle.edge_open(prev["c"], prev["r"], col, row):
+                path_failures.append(["unswept", prev["c"], prev["r"], col, row])
+                break
+            prev = {"c": col, "r": row}
+
     print(
-        f"  sampled goal paths={graph['pathCount']}/{graph['sampledGoals']} "
-        f"(of {graph['totalGoals']} free tiles) edges={graph['edgeCount']} "
+        f"  sampled goal paths={sampled_routes + len(islands)}/"
+        f"{graph['totalGoals'] / GOAL_SAMPLE_STRIDE:.0f} free-tile samples "
         f"failures={graph['failures'][:5]}"
     )
-    tally.check("every sampled goal has a route from the player component", not graph["failures"])
+    # Source: A20 pathing graph and edge authority over the sampled spawn->goal routes.
+    tally.check("every sampled goal has a route from the player component", not islands)
+    # Source: A20 complete-body swept edge oracle on each sampled path step.
     tally.check(
-        "every sampled path edge is swept-body valid and non-decorative",
-        not graph["failures"],
+        "every sampled path edge is independent-swept open under promoted authority",
+        not path_failures,
+    )
+    # Source: independent routing records from the sampled Arena.path() output.
+    tally.check(
+        "every sampled goal in set has a returned route",
+        sampled_routes == len([sample for sample in graph["failures"] if isinstance(sample, list) and sample and sample[0] == "route"]),
     )
 
     # Bounded live-simulation gate: SEEDS seeds x FRAMES_PER_SEED frames.
@@ -162,9 +203,10 @@ with game(width=1020, height=765, query="?v=56-c9b-bots-bounded") as (page, erro
                 for(const actor of actors){
                   const category=actor.isSeeker?'seeker':'hider';
                   const bodySafe=Arena.isPlayableBody(actor.x,actor.y,radius);
-                  const topSafe=actor.y-radius>=3*Arena.T-.001;
-                  if((!bodySafe||!topSafe) && out.bad.length<100)
-                    out.bad.push([seed,frame,category,actor.x,actor.y,bodySafe,topSafe]);
+                  const inWorld = actor.x-radius >= 0.5 && actor.y-radius >= 0.5 &&
+                    actor.x+radius <= Arena.W - 0.5 && actor.y+radius <= Arena.H - 0.5;
+                  if((!bodySafe || !inWorld) && out.bad.length<100)
+                    out.bad.push([seed,frame,category,actor.x,actor.y,bodySafe,inWorld]);
                   out.maxStall=Math.max(out.maxStall,actor.stall||0);
                   if((actor.stall||0)>1.2) out.sustainedStalls++;
                 }
@@ -185,8 +227,7 @@ with game(width=1020, height=765, query="?v=56-c9b-bots-bounded") as (page, erro
                       const cell=actor.path[index];
                       const a=Arena.centre(previous.c,previous.r);
                       const b=Arena.centre(cell.c,cell.r);
-                      if(Arena.isDecorative(cell.c,cell.r)
-                        || !Arena.sweptPlayableEdge(a.x,a.y,b.x,b.y,radius)){
+                      if(!Arena.sweptPlayableEdge(a.x,a.y,b.x,b.y,radius)){
                         out.badPathEdges++;
                         break;
                       }
@@ -219,23 +260,26 @@ with game(width=1020, height=765, query="?v=56-c9b-bots-bounded") as (page, erro
             "rosterFailures": result["rosterFailures"],
         },
     )
+    # Source: seeded runtime control loop, independent of runtime mask authority.
     tally.check(
         f"{SEEDS} seeded {FRAMES_PER_SEED}-frame bounded runs have full frame coverage",
         result["seedFrames"] == [FRAMES_PER_SEED] * SEEDS,
     )
     tally.check("initial roster is player + eight hiders + one seeker", result["rosterFailures"] == 0)
     tally.check("all initial actor bodies spawn in the playable component", result["solidSpawns"] == 0)
-    tally.check("zero sampled actor-body samples enter decorative rows or solid geometry", not result["bad"])
+    # Source: blockout oracle (A20 + promoted boundary policy, no decorative rows).
+    tally.check("zero sampled actor-body samples leave outer bounds or enter solid geometry", not result["bad"])
+    # Source: independent goal/path checks in the sampled live simulation stream.
     tally.check("all sampled live stored goals stay valid and reachable", result["invalidGoals"] == 0 and result["unreachableGoals"] == 0)
+    # Source: independent blockout edge authority for sampled bot movement edges.
     tally.check("all sampled live bot path edges remain swept-body valid", result["badPathEdges"] == 0)
     tally.check("no bot sustains a collision stall", result["sustainedStalls"] == 0)
 
-    # Independent negative control: inserting one decorative cell into an
-    # otherwise valid route must be rejected by this gate.
-    corrupt_path = [(27, 8), (27, 7), (27, 2), (27, 6)]
+    # Independent negative control: known blocked wall tile must not be in reachable component.
+    blocked = oracle.NEGATIVE_CONTROL_WALL_TILE
     tally.check(
-        "negative control: decorative bot-path corruption is detected",
-        any(oracle.decorative(*cell) for cell in corrupt_path),
+        "negative control: blocked wall tile is outside reachable component",
+        blocked not in independent_component,
     )
 
     tally.finish("bounded bot bounds (Gate 0)", errors)

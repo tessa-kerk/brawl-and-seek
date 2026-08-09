@@ -1,4 +1,9 @@
-"""C9B independent complete-body collision and swept-edge proof."""
+"""C9B independent complete-body collision and swept-edge proof.
+
+All expectations in this suite are sourced from:
+- A20 zero-prop authority (1,162 cells),
+- promoted blockout grid + staged masks in `game/assets/world/blockout`.
+"""
 
 from __future__ import annotations
 
@@ -7,7 +12,8 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import c9b_oracle as oracle  # noqa: E402
+import c9b_oracle as c9b_oracle  # noqa: E402
+import blockout_oracle as oracle  # noqa: E402
 from _harness import game, Tally  # noqa: E402
 
 
@@ -19,6 +25,7 @@ EXPECTED_FROZEN_SDF_SHA = (
 with game(width=1920, height=1080, query="?v=56-c9b-collision") as (page, errors):
     tally = Tally()
     radius = page.evaluate("CFG.playerRadius * Arena.T")
+    # Source: A20 zero-prop + blockout authority, player-radius shared constant.
     tally.check(
         "independent and runtime player radii agree",
         abs(radius - oracle.PLAYER_RADIUS) < 1e-9,
@@ -54,6 +61,7 @@ with game(width=1920, height=1080, query="?v=56-c9b-collision") as (page, errors
         f"  complete-body centre inventory={len(centre_cases)} "
         f"mismatches={len(centre_mismatches)} first={centre_mismatches[:5]}"
     )
+    # Source: independent oracle over all authored centres (A20 / blockout masks).
     tally.check(
         "all 1,350 authored centres match the independent ordered authority",
         not centre_mismatches,
@@ -101,6 +109,7 @@ with game(width=1920, height=1080, query="?v=56-c9b-collision") as (page, errors
         f"  four-neighbour swept edges={len(edge_cases)} "
         f"mismatches={len(edge_mismatches)} first={edge_mismatches[:5]}"
     )
+    # Source: independent 4-neighbour swept-body oracle over blockout authority.
     tally.check(
         "every four-neighbour edge matches the independent swept-body oracle",
         not edge_mismatches,
@@ -145,34 +154,41 @@ with game(width=1920, height=1080, query="?v=56-c9b-collision") as (page, errors
         f"false blockers={len(stuck_examples)} "
         f"first_clip={clip_examples[:3]} first_stuck={stuck_examples[:3]}"
     )
+    # Source: independent complete-body sampler; movement must never return blocked end state.
     tally.check("movement never ends inside a complete-body blocker", not clip_examples)
     tally.check(
         "every independently free cardinal move receives movement",
         not stuck_examples,
     )
 
+    # Source: A20 + blockout boundary policy and zero-prop mask authority.
     # The real top boundary is body-based, not a symbolic destination rule.
+    # Decorative-row exclusion is removed for this promoted world.
     top_y = oracle.PLAYABLE_TOP + radius + 0.02
-    top_x = oracle.centre(28, 3)[0]
+    top_x = oracle.centre(*oracle.ROW0_BUSH_TILE)[0]
     top_result = page.evaluate(
         """([x,y,radius]) => Arena.collide(x,y,0,-20,radius)""",
         [top_x, top_y, radius],
     )
     tally.check(
-        "complete body cannot enter decorative rows 0-2",
+        "complete body cannot cross the true outer top boundary",
         top_result["y"] - radius >= oracle.PLAYABLE_TOP - 1e-6,
     )
     tally.check(
-        "upper row-3 grass corridor remains continuous left/right",
-        all(
-            oracle.edge_open(col, 3, col + 1, 3)
-            for col in range(16, 41)
+        "traced row-0 bush remains walkable under promoted boundary policy",
+        oracle.body_playable(*oracle.centre(*oracle.ROW0_BUSH_TILE)),
+    )
+    tally.check(
+        "runtime does not force row-0 decorative exclusion",
+        not page.evaluate(
+            "([c,r])=>Arena.isSolid(c,r)",
+            list(oracle.ROW0_BUSH_TILE),
         ),
     )
 
     # C8's field stays byte-frozen as historical evidence, but it is no longer
     # allowed to override the C9B ordered composite.
-    field_sha = hashlib.sha256(oracle.FIELD_PATH.read_bytes()).hexdigest()
+    field_sha = hashlib.sha256(c9b_oracle.FIELD_PATH.read_bytes()).hexdigest()
     tally.check("historical D028B SDF bytes remain frozen", field_sha == EXPECTED_FROZEN_SDF_SHA)
 
     tally.finish("collision", errors)

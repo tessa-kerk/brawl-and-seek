@@ -18,7 +18,12 @@
  *   - State is rebuilt from the authoritative `event.touches` EVERY event, so a
  *     dropped touchend / reused identifier can't leave a stale anchor.
  *   - Telemetry (Input.debug()) drives the ?debug=1 overlay — the device
- *     recording is now the ground truth, not a scripted sim. */
+ *     recording is now the ground truth, not a scripted sim.
+ *
+ * Portrait is now handled by an explicit full-screen rotate prompt, so input
+ * coordinates are now direct local-space reads from the stage rectangle.
+ * No stage-space remap is required in portrait anymore.
+ */
 (function () {
   const keys = new Set();
   const KEYMAP = {
@@ -31,25 +36,6 @@
 
   const MODE = new URLSearchParams(location.search).get('joystick') === 'float' ? 'float' : 'fixed';
 
-  /* Capability-aware portrait coordinate remap (Concept Brief rule 3l —
-   * no rotate prompt; #stage itself renders rotated via CSS only for a
-   * portrait coarse/no-hover primary pointer, see main.css).
-   * Touch events keep reporting RAW physical clientX/clientY regardless of
-   * any CSS transform on an ancestor — the browser does NOT rotate touch
-   * coordinates for you, only the pixels it paints. Every touch coordinate
-   * used for game logic must be converted into #stage's OWN rotated-box
-   * space to match what game.js's cssW/cssH (stage.clientWidth/Height,
-   * unaffected by the transform) already assume.
-   * Derived from the exact mobile CSS transform (rotate(90deg)
-   * translateY(-100%), transform-origin:top left) on a box sized width=innerHeight,
-   * height=innerWidth: inverting that transform gives
-   *   gameX = physicalClientY
-   *   gameY = innerWidth − physicalClientX
-   * innerWidth here is the PHYSICAL viewport width (the box's own height,
-   * i.e. the translateY(-100%) distance) — always call remap() with the
-   * live window.innerWidth, never a cached value, since orientation can
-   * change mid-session. isRotated() mirrors the exact CSS media query. */
-  function isRotated() { return matchMedia('(orientation: portrait) and (pointer: coarse) and (hover: none)').matches; }
   function stage() { return document.getElementById('stage'); }
   function geometry() {
     const el = stage();
@@ -60,8 +46,7 @@
   function gameH() { return geometry().height; }
   function remap(x, y) {
     const g = geometry();
-    if (!isRotated()) return { x: x - g.rect.left, y: y - g.rect.top };
-    return { x: y - g.rect.top, y: g.rect.right - x };
+    return { x: x - g.rect.left, y: y - g.rect.top };
   }
 
   // Tuning per mode.
@@ -73,6 +58,7 @@
   const anchor = { x: 0, y: 0 };       // float: where the finger first landed; fixed: the base
   const cur = { x: 0, y: 0 };          // current finger position
   const stick = { dx: 0, dy: 0 };      // throw offset, clamped to the mode's radius
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
   const dbg = {
     mode: MODE, touches: [], anchor: null, cur: null, vec: { x: 0, y: 0 }, mag: 0,
@@ -99,11 +85,12 @@
   // excluded from the stick by the existing #makerpanel UI-exclusion rule
   // below — nothing to functionally protect, so keep this one position.
   function base() {
-    return { x: Math.max(78, gameW() * 0.15), y: gameH() - Math.max(120, gameH() * 0.17) };
+    const w = gameW(), h = gameH();
+    return { x: Math.max(78, w * 0.15), y: h - Math.max(120, h * 0.17) };
   }
   // Neutral translucent grey — real Brawl's own control language, not our
   // brand accent (Concept Brief rule 3g/3h UI split: inside the play frame,
-  // only Brawl's own UI vocabulary; our teal/magenta stays for OUR chrome).
+  // only Brawl's own control chrome. Our teal/magenta stays for OUR chrome).
   function styleRing(on) {
     ring.style.background = 'radial-gradient(circle, rgba(255,255,255,.16), rgba(20,20,26,.30))';
     ring.style.border = '2.5px solid rgba(255,255,255,' + (on ? '.55' : '.34') + ')';
@@ -133,9 +120,10 @@
   /* Touches that begin on interactive chrome (the Map Maker panel, Play again,
    * links) must NOT be swallowed: calling preventDefault() on touchstart stops
    * the browser synthesising a click, which silently kills every button on a
-   * phone. Those touches are also excluded from the thumb-stick. */
+   * phone. Those touches are also excluded from the thumb-stick.
+   */
   const uiIds = new Set();
-  const UI_SEL = 'button, a, input, select, label, #makerpanel, #endpanel';
+  const UI_SEL = 'button, a, input, select, label, #makerpanel, #endpanel, #topbar, #topbar *';
   const isUI = (el) => !!(el && el.closest && el.closest(UI_SEL));
 
   // ---- the one handler, rebuilt from event.touches ----------------------
@@ -228,7 +216,8 @@
       dbg.cur = active ? { x: cur.x, y: cur.y } : null;
       return { x: 0, y: 0 };
     },
-    debug() { return { ...dbg, rotation: isRotated(), geometry: geometry() }; },
+    debug() { return { ...dbg, geometry: geometry() }; },
     mapClient: remap,
   };
 })();
+

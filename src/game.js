@@ -1,4 +1,4 @@
-/* Brawl & Seek — boot, global state, the fit-to-viewport transform, and the main
+﻿/* Brawl & Seek — boot, global state, the fit-to-viewport transform, and the main
  * loop. The arena is a fixed world drawn contained and centred, so it reads from
  * a 1280-wide desktop down to a 360-wide phone. A debug API (window.Game.pose /
  * pause) lets the capture rig freeze exact frames; ?debug=1 adds the overlay. */
@@ -37,7 +37,44 @@
   let cameraX = 0, cameraY = 0;
   let last = 0, tSec = 0, renderSerial = 0;
   let elHint, elStatus, elStatusLabel, elBanner, elBonus, elOvLeft, elOvRight, elPace;
+  const STAMP_TRIPLE_TAP_MS = 900;
   let lastPhase = 'hide', bannerT = 0, bonusArmed = false, lastDt = 0.016;
+  let fit = { active: false };
+
+  function isStandaloneMode() {
+    const displayModeStandalone = matchMedia('(display-mode: standalone)').matches;
+    return displayModeStandalone || !!(navigator.standalone);
+  }
+
+  function toggleDebugFromStamp() {
+    if (!window.Debug) return;
+    if (typeof Debug.toggle === 'function') {
+      Debug.toggle();
+      return;
+    }
+    Debug.init();
+  }
+
+  function bindDebugTapToggle(target) {
+    if (!target) return;
+    const taps = [];
+    const onTap = () => {
+      const now = performance.now();
+      if (taps.length && now - taps[taps.length - 1] < 35) return;
+      while (taps.length && now - taps[0] > STAMP_TRIPLE_TAP_MS) taps.shift();
+      taps.push(now);
+      if (taps.length >= 3) {
+        taps.length = 0;
+        toggleDebugFromStamp();
+      }
+    };
+    target.addEventListener('pointerdown', onTap, { passive: true });
+    target.addEventListener('touchstart', onTap, { passive: true });
+  }
+  function bindDebugTapTargets() {
+    bindDebugTapToggle(document.getElementById('topbar'));
+    bindDebugTapToggle(document.getElementById('ov-right'));
+  }
 
   function resize() {
     cssW = stage.clientWidth; cssH = stage.clientHeight;
@@ -51,7 +88,7 @@
     // narrow LANDSCAPE phone like 844x390 fell under and got the sheet,
     // eating ~60% of its height for a postage-stamp arena — wrong axis to
     // gate on. Real devices only ever reach this view in landscape (the
-    // portrait rotation is capability-aware, so orientation is the correct signal).
+    // portrait is blocked by the rotate prompt, so orientation is the correct signal).
     let padR = 0, padB = 0, padT = 0;
     if (STATE.view === 'maker') {
       if (cssW > cssH) padR = 340; else padB = Math.min(Math.round(cssH * 0.46), 360);
@@ -81,6 +118,14 @@
       scale = cssH * CFG.camera.source.tilePx / (CFG.camera.source.fieldH * CFG.tile);
       updateCamera();
     }
+
+    fit = {
+      active: true,
+      source: 'normal',
+      standalone: isStandaloneMode(),
+      mode: isStandaloneMode() ? 'standalone' : 'tab',
+      stageRect: { width: Math.round(cssW), height: Math.round(cssH) },
+    };
   }
 
   function updateCamera() {
@@ -138,6 +183,7 @@
       } else updateCamera();
     }
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, offX * dpr, offY * dpr);
+
     // The world-space rect that exactly covers the full CSS canvas at the
     // current fit — same undimmed ground continues past the playable Arena
     // bounds in every direction, so there's no rectangle edge to see: the
@@ -343,12 +389,18 @@
 
     document.getElementById('replay').addEventListener('click', newRound);
     document.body.classList.toggle('truth-patch', !!Arena.isTruthPatch);
-    const stamp = document.querySelector('.stamp');
     const concept = document.querySelector('.concept');
     if (concept) concept.title = 'Unofficial fan concept - not a real in-game screenshot';
     const cleanText = { '#mk-back': '< Event', '.mk-map': 'Fresh Paint - 50 x 27 - camouflage properties', '#mk-warn': 'No surface camouflages - nobody can hide on this map.', '.mk-note': 'Changes apply live. Move, stop, vanish - every map sets its own rules.', '.disclaimer': 'Fan concept by Tessa Kerk - unofficial, not endorsed by Supercell - Fan Content Policy' };
     for (const [sel, value] of Object.entries(cleanText)) { const el = document.querySelector(sel); if (el) el.textContent = value; }
+    const stamp = document.querySelector('.stamp');
     if (stamp) stamp.textContent = `V${CFG.BUILD.n} - ${CFG.BUILD.milestone}`;
+    if (isStandaloneMode()) {
+      if (document.readyState === 'loading') addEventListener('DOMContentLoaded', bindDebugTapTargets);
+      else bindDebugTapTargets();
+    } else {
+      bindDebugTapTargets();
+    }
 
     if (window.Maker) Maker.init();                 // wires the editor panel (+ ?view=maker)
     if (new URLSearchParams(location.search).has('debug') && window.Debug) Debug.init();
@@ -404,6 +456,10 @@
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot);
   else boot();
 
+  function fitInfo() {
+    return fit ? JSON.parse(JSON.stringify(fit)) : { active: false };
+  }
+
   // ---- Debug / capture API ----------------------------------------------
   window.Game = {
     get scale() { return scale; }, get off() { return { x: offX, y: offY }; },
@@ -432,5 +488,6 @@
       return { x: Player.x, y: Player.y, screenX: Player.x * scale + offX, screenY: Player.y * scale + offY, renderSerial };
       STATE.paused = true;
     },
+    fitInfo,
   };
 })();

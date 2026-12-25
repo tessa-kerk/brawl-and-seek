@@ -50,7 +50,9 @@
     const name = b.querySelector('img').dataset.name;
     b.classList.add('out'); b.setAttribute('aria-label', `${name}, found`);
     const n = hiders.filter((h) => h.classList.contains('out')).length;
-    chip.textContent = n === hiders.length ? `You found all ${n}!` : `Spotted ${name}! ${n} of ${hiders.length}`;
+    chip.querySelector('img').src = b.querySelector('img').src;
+    chip.querySelector('b').textContent = n === hiders.length ? 'You found everyone!' : `Spotted ${name}!`;
+    chip.querySelector('span').textContent = `${n} of ${hiders.length} found`;
     chip.classList.add('show'); clearTimeout(timer); timer = setTimeout(() => chip.classList.remove('show'), 3500);
   }));
 })();

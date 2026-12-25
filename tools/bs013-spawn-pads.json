@@ -1,0 +1,147 @@
+{
+ "source": {
+  "path": "data/arena.js",
+  "sha256": "bc690c79dbbb6c66716812dd4a343de7be5ced9cc42d6c6e499e2ec279676085",
+  "source_reference_sha256": "0f523c99bb0c195cd2472f664abb7ffe6477662dcbf054c55d34d07b89e6d0c6",
+  "map_tiles": 61,
+  "crop_cols": 50,
+  "crop_rows": 27,
+  "pitch_px": 15.245901639344263,
+  "inset_ring_tiles": 5,
+  "placement_rule": "Keep three authentic pads: (16,5), (44,5), (5,16); derive 7 pads by maximising minimum pairwise distance on the inset ring (target offset approx 5.4 cells from nearest crop edge, clamped to integer cells), then snap to nearest walkable."
+ },
+ "pads": [
+  {
+   "kind": "authentic",
+   "source_cell": [
+    16,
+    5
+   ],
+   "snapped_cell": [
+    16,
+    5
+   ],
+   "snapped_distance": 0,
+   "notes": "authentic"
+  },
+  {
+   "kind": "authentic",
+   "source_cell": [
+    44,
+    5
+   ],
+   "snapped_cell": [
+    44,
+    5
+   ],
+   "snapped_distance": 2,
+   "notes": "PM verification correction: authentic ring centroid (682,82)px lies in cell (44,5) by the manifest rounding rule; cell (44,5) is walkable ('.') so no snap is needed. The delivered (46,5) had no recorded justification."
+  },
+  {
+   "kind": "authentic",
+   "source_cell": [
+    5,
+    16
+   ],
+   "snapped_cell": [
+    5,
+    16
+   ],
+   "snapped_distance": 0,
+   "notes": "authentic"
+  },
+  {
+   "kind": "derived",
+   "source_cell": [
+    30,
+    21
+   ],
+   "snapped_cell": [
+    30,
+    21
+   ],
+   "snapped_distance": 0,
+   "notes": "derived"
+  },
+  {
+   "kind": "derived",
+   "source_cell": [
+    44,
+    20
+   ],
+   "snapped_cell": [
+    44,
+    20
+   ],
+   "snapped_distance": 0,
+   "notes": "derived"
+  },
+  {
+   "kind": "derived",
+   "source_cell": [
+    28,
+    5
+   ],
+   "snapped_cell": [
+    28,
+    5
+   ],
+   "snapped_distance": 0,
+   "notes": "derived"
+  },
+  {
+   "kind": "derived",
+   "source_cell": [
+    19,
+    21
+   ],
+   "snapped_cell": [
+    19,
+    21
+   ],
+   "snapped_distance": 0,
+   "notes": "derived"
+  },
+  {
+   "kind": "derived",
+   "source_cell": [
+    6,
+    5
+   ],
+   "snapped_cell": [
+    6,
+    5
+   ],
+   "snapped_distance": 0,
+   "notes": "derived"
+  },
+  {
+   "kind": "derived",
+   "source_cell": [
+    36,
+    5
+   ],
+   "snapped_cell": [
+    37,
+    5
+   ],
+   "snapped_distance": 0,
+   "notes": "PM verification correction: (36,5) is a wall ('#') in the blockout grid; snapped 1 cell east to (37,5), the nearest walkable cell. The delivered artefact had failed to run this required validation."
+  },
+  {
+   "kind": "derived",
+   "source_cell": [
+    11,
+    21
+   ],
+   "snapped_cell": [
+    11,
+    21
+   ],
+   "snapped_distance": 0,
+   "notes": "derived"
+  }
+ ],
+ "placement_rule": "Authentic pads are fixed at (16,5), (44,5), (5,16). Other 7 pads come from the 50x27 inset perimeter ring at target offset ~5.4 (clamped to integer cells), chosen deterministically by maximin spacing, then snapped to nearest walkable.",
+ "pm_verification_note": "Two pad cells corrected at PM verification 09-08-2026 (server date) against the blockout collision grid as independent oracle; see per-pad notes."
+}

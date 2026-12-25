@@ -74,14 +74,14 @@ for include in local_includes:
         f"local include '{include}' token matches CFG.BUILD.n ({build_n})",
         build_n is not None and has_v and token == build_n,
     )
-check("CFG.BUILD.milestone is ACID LAKES ARENA PROMOTED",
-      "milestone: 'ACID LAKES ARENA PROMOTED'" in config_js)
-check("static visible stamp is V67 - ACID LAKES ARENA PROMOTED",
-      '<span class="stamp">V67 - ACID LAKES ARENA PROMOTED</span>' in index_html)
+check("CFG.BUILD.milestone is TEST BUILD",
+      "milestone: 'TEST BUILD'" in config_js)
+check("static visible stamp is V76 - TEST BUILD",
+      '<span class="stamp">V76 - TEST BUILD</span>' in index_html)
 with game(width=844, height=390) as (pg, errs):
     stamp = pg.locator('.stamp').inner_text()
-check("fresh system-Chrome stamp is V67 - ACID LAKES ARENA PROMOTED",
-      stamp == 'V67 - ACID LAKES ARENA PROMOTED' and not errs)
+check("fresh system-Chrome stamp is V76 - TEST BUILD",
+      stamp == 'V76 - TEST BUILD' and not errs)
 
 print(f"build-stamp: {ok} passed, {fail} failed")
 sys.exit(0 if fail == 0 else 1)

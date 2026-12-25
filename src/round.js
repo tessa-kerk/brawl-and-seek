@@ -18,6 +18,7 @@
     score: 0, rate: TUNING.hider.scoreRate, camp: 0,
     lastHideSpot: null, bonusFlash: 0,
     _wasHidden: false,
+    _seed: 0,
 
     hidersAlive() { return Hiders.alive().length + (Player.found ? 0 : 1); },
     totalSeconds() { return TUNING.round.hidePhase + TUNING.round.seekPhase; },
@@ -33,8 +34,12 @@
       return P.base;
     },
 
-    reset() {
-      this.phase = 'hide'; this.elapsed = 0; this.overT = 0; this.result = null;
+    reset(seed) {
+      this._seed = (seed != null && Number.isFinite(seed))
+        ? (seed >>> 0)
+        : (((this._seed || 0) + 1) >>> 0);
+      if (Arena.prepareSpawnCycle) Arena.prepareSpawnCycle(this._seed);
+      this.phase = 'hide'; this.elapsed = 0; this.overT = 0; this.result = null; this.finder = null;
       this.foundCount = 0; this.score = 0; this.rate = TUNING.hider.scoreRate;
       this.camp = 0; this.lastHideSpot = null; this.bonusFlash = 0; this._wasHidden = false;
       Player.reset(); Hiders.reset(); Seekers.reset(); Tags.reset();
@@ -60,6 +65,7 @@
         Player.found = true; Player.foundAt = this.elapsed;
         Player.hideSpot = { x: Player.x, y: Player.y };
         this.foundCount++;
+        this.finder = seeker || null;                 // for the "Bot 9 found you" line
         this.end('spotted');
         return;
       }
@@ -67,7 +73,7 @@
       h.hideSpot = { x: h.x, y: h.y };
       this.foundCount++;
       FX.breakBurst(h.x, h.y - h.r * 0.2);
-      Seekers.spawnAt(h.x, h.y);            // found hiders become seekers — the snowball
+      Seekers.spawnAt(h.x, h.y, h);         // found hiders become seekers — the snowball
       if (this.hidersAlive() === 0) this.end('all-found');
     },
 

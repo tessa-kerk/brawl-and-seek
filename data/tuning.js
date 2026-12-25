@@ -96,4 +96,65 @@ window.TUNING = {
   // hider density roughly proportionate without fully 1:1 scaling entity
   // count to floor area.
   counts: { dummies: 8 },   // AI dummy hiders alongside the player
+  // BS-013 (Option A): 3 authentic pads kept from PM-verified 50x27 ring centroids,
+  // 7 more pads derived from the 5-cell inset perimeter ring (pitch-approximation 5.4).
+  // Source reference: layout-reference hash 0f523c99bb0c195cd2472f664abb7ffe6477662dcbf054c55d34d07b89e6d0c6
+  spawn: {
+    source: 'art-reference-bs013-option-a',
+    source_sha256: '0f523c99bb0c195cd2472f664abb7ffe6477662dcbf054c55d34d07b89e6d0c6',
+    pads: [
+      [16, 5],
+      [44, 5], // PM correction: verified authentic cell (centroid 682px -> cell 44); builder's unexplained 46 reverted
+      [5, 16],
+      [30, 21],
+      [44, 20],
+      [28, 5],
+      [19, 21],
+      [6, 5],
+      [37, 5], // PM correction: (36,5) is a wall in the blockout grid; snapped 1 cell east to walkable
+      [11, 21],
+    ],
+    // Painted map only: (44,5) is lake there, so that pad moves to floor at (42,5).
+    // (44,20) and (19,21) touch a lake edge there, so they move one cell to (44,19) and (20,21).
+    paintedPads: [
+      [16, 5], [42, 5], [5, 16], [30, 21], [44, 19],
+      [28, 5], [20, 21], [6, 5], [37, 5], [11, 21],
+    ],
+  },
+};
+
+/* V72 BRAWLERS MOVING (TEST): official Fankit pictures, one pose each, moved by
+ * code. Display only: collision, ranges, speeds and AI never read this.
+ * height = body height in tiles. anchorX = where the feet are across the
+ * trimmed picture (0..1), measured from its bottom rows. */
+window.TUNING.brawlers = {
+  art: {
+    leon:     { height: 1.68, anchorX: 0.493 },
+    belle:    { height: 1.75, anchorX: 0.364 },
+    nita:     { height: 1.68, anchorX: 0.457 },
+    shelly:   { height: 1.68, anchorX: 0.542 },
+    el_primo: { height: 1.93, anchorX: 0.519 },
+    dynamike: { height: 1.51, anchorX: 0.469 },
+    spike:    { height: 1.47, anchorX: 0.491 },
+  },
+  // by actor name, so a bot is the same brawler all round (and as a seeker)
+  cast: {
+    YOU: 'leon', 'Bot 9': 'belle',
+    'Bot 1': 'nita', 'Bot 2': 'shelly', 'Bot 3': 'el_primo', 'Bot 4': 'spike',
+    'Bot 5': 'dynamike', 'Bot 6': 'nita', 'Bot 7': 'shelly', 'Bot 8': 'spike',
+  },
+  feet: 1.1,                                   // feet line, in draw radii below the actor's centre
+  shadow: { rx: 0.37, ry: 0.195, alpha: 0.5 }, // tiles
+  motion: {
+    stride: 80,        // world px travelled per two-step cycle (0.52 s at player pace)
+    hop: 5,            // world px
+    rock: 0.065,       // radians, side to side, pivot at the feet
+    lean: 0.08,        // radians, into the direction of travel
+    squash: 0.07, stretch: 0.045,
+    ease: 0.12,        // s to start or stop
+    flip: 0.10,        // s to turn round
+    breathe: 0.014,    // idle squash
+    settle: 0.7,       // s: the player's breathing dies away while holding still
+    minSpeed: 12,      // world px/s below which nobody is "walking"
+  },
 };

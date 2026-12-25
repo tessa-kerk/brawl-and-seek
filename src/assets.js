@@ -50,7 +50,8 @@
   }
   let atomicReady = false, atomicFailed = [];
   const ready = Promise.all(settled).then((states) => {
-    atomicFailed = states.filter((s) => !s.ok).map((s) => s.key);
+    // The two button icons are decoration: a missing one must not take the map art down.
+    atomicFailed = states.filter((s) => !s.ok && !/_icon$/.test(s.key)).map((s) => s.key);
     atomicReady = atomicFailed.length === 0;
     return { ok: atomicReady, failed: atomicFailed.slice() };
   });

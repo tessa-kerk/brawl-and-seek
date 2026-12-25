@@ -67,6 +67,7 @@ ALLOWLIST: list[tuple[str, int | None]] = [
     ("test_maker.py", None),
     # build stamp
     ("test_build_stamp.py", None),
+    ("test_spawn_pads.py", None),
     # bounded bot bounds (Gate 0 replacement for the unbounded suite)
     ("test_bot_bounds_bounded.py", 120),
 ]

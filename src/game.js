@@ -159,6 +159,7 @@
     Seekers.update(dt);
     Tags.update(dt);
     Round.update(dt);
+    Render.spotUpdate(dt);
     FX.update(dt);
     if (Player.hidden) STATE.everHidden = true;
   }
@@ -174,12 +175,14 @@
     ctx.fillStyle = '#171B33'; ctx.fillRect(0, 0, cssW, cssH);
 
     const maker = STATE.view === 'maker';
+    // Being found holds the live scene on the player before the end map.
+    const holding = !maker && Round.phase === 'over' && Round.result.reason === 'spotted' && Round.overT < Reveal.delay();
+    const ended = Round.phase === 'over' && !holding;
     if (!maker) {
-      if (Round.phase === 'over') {
-        const panelSafe = (cssW >= 700 && cssH < 600) ? 300 : (cssW >= 900 ? 420 : 0);
-        const availW = cssW - panelSafe, availH = cssH - 132;
-        scale = Math.min(availW / Arena.W, availH / Arena.H);
-        offX = (availW - Arena.W * scale) / 2; offY = 92 + (availH - Arena.H * scale) / 2;
+      if (ended) {
+        const box = Reveal.area(cssW, cssH);
+        scale = Math.min(box.w / Arena.W, box.h / Arena.H);
+        offX = box.x + (box.w - Arena.W * scale) / 2; offY = box.y + (box.h - Arena.H * scale) / 2;
       } else updateCamera();
     }
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, offX * dpr, offY * dpr);
@@ -193,8 +196,8 @@
       x0: -offX / scale, y0: -offY / scale,
       x1: (cssW - offX) / scale, y1: (cssH - offY) / scale,
     };
-    if (window.Assets && Assets.get('world_plate') && !blockoutActive && Arena.drawOccupiedBushTreatment && Round.phase !== 'over') Arena.drawOccupiedBushTreatment(ctx);
-    if (Round.phase === 'over' && Arena.resetBushTreatmentFrame) Arena.resetBushTreatmentFrame();
+    if (window.Assets && Assets.get('world_plate') && !blockoutActive && Arena.drawOccupiedBushTreatment && !ended) Arena.drawOccupiedBushTreatment(ctx);
+    if (ended && Arena.resetBushTreatmentFrame) Arena.resetBushTreatmentFrame();
     Arena.draw(ctx, tSec, bleed);                    // atomic native world canvas is the sole ground source
     FX.draw(ctx);
     if (maker) Arena.drawCamoOverlay(ctx);
@@ -210,7 +213,7 @@
     const drawables = (window.Assets && Assets.get('world_plate') && !blockoutActive) ? Arena.plateForegroundDrawables() : (Arena.isTruthPatch
       ? Arena.truthPatchDrawables()
       : Arena.wallDrawables().concat(Arena.bushCanopyDrawables(), Arena.propDrawables()));
-    if (Round.phase !== 'over') {
+    if (!ended) {
       for (const d of Hiders.list) drawables.push({ y: d.y + d.r, draw: (c) => Render.drawHider(c, d, tSec, false) });
       for (const s of Seekers.list) drawables.push({ y: s.y + s.r, draw: (c) => Render.drawSeeker(c, s, tSec) });
       drawables.push({ y: Player.y + Player.r, draw: (c) => Render.drawPlayer(c, tSec) });
@@ -230,9 +233,10 @@
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);        // screen space
     if (!maker && Round.phase === 'over' && Round.overT < Reveal.delay()) {
-      if (Round.result.reason === 'spotted') Render.drawSpotted(ctx, cssW, cssH, Round.overT);
+      if (Round.result.reason === 'spotted') Render.drawFound(ctx, cssW, cssH, Round.overT, Round.finder, { scale, x: offX, y: offY });
       else if (Round.result.reason === 'tagged-out') Render.drawTaggedOut(ctx, cssW, cssH, Round.overT);
     }
+    if (!maker && Round.phase === 'seek') Render.drawSpot(ctx, cssW, cssH, { scale, x: offX, y: offY });
 
     hud();
     if (window.Debug && Debug.on) Debug.frame();
@@ -243,6 +247,10 @@
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
   function hud() {
+    // The end-of-round screen carries no control chrome (css/main.css).
+    const caught = STATE.view !== 'maker' && Round.phase === 'over' && Round.result.reason === 'spotted' && Round.overT < Reveal.delay();
+    document.body.classList.toggle('caught', caught);      // nothing sits over the stamp
+    document.body.classList.toggle('reveal', STATE.view !== 'maker' && Round.phase === 'over' && !caught);
     // MAP MAKER keeps its teaching state chip — it's a debug/sandbox surface,
     // not real gameplay chrome, so the muscle-memory ruling below doesn't
     // apply to it (Concept Brief rule 3k).
@@ -311,6 +319,10 @@
     elOvRight.classList.toggle('hidden', over);
     if (elPace) elPace.classList.toggle('hidden', over);
 
+    // SEEN! outranks the phase banner; and the banner never sits on your own brawler.
+    if (Render.spotActive() && Round.phase === 'seek') { elBanner.classList.remove('show'); bannerT = 0; }
+    placeBanner();
+
     // reposition bonus flash
     if (Round.bonusFlash > 0 && !bonusArmed) {
       bonusArmed = true;
@@ -318,6 +330,15 @@
       elBonus.classList.remove('show'); void elBonus.offsetWidth; elBonus.classList.add('show');
     }
     if (Round.bonusFlash <= 0) bonusArmed = false;
+  }
+  function placeBanner() {
+    if (!elBanner.classList.contains('show')) return;
+    const low = elBanner.classList.contains('low'), slack = low ? 12 : 0;
+    const px = Player.x * scale + offX, py = Player.y * scale + offY;
+    const h = elBanner.offsetHeight, mid = cssH * 0.32;
+    const hit = Math.abs(px - cssW / 2) < elBanner.offsetWidth / 2 + 50 * scale + slack
+      && py - 150 * scale < mid + h / 2 + slack && py + 40 * scale > mid - h / 2 - slack;
+    elBanner.classList.toggle('low', hit);
   }
   function showBanner(main, sub) {
     if (/[\u00c3\u00c2\u00e2]/.test(sub)) sub = 'run - hide - reposition';
@@ -345,6 +366,8 @@
     if (Arena.clearBushTreatmentForNewRound) Arena.clearBushTreatmentForNewRound();
     Round.reset();
     Reveal.hidePanel();
+    Render.spotReset();
+    elBanner.classList.remove('low');
     lastPhase = 'hide'; bannerT = 0; bonusArmed = false;
     elBanner.classList.remove('show');
     // Reveal changes the fit for the results panel. Restore the normal
@@ -405,6 +428,7 @@
     if (window.Maker) Maker.init();                 // wires the editor panel (+ ?view=maker)
     if (new URLSearchParams(location.search).has('debug') && window.Debug) Debug.init();
     requestAnimationFrame(frame);
+    window.gameStarted?.();
   }
 
   // A18 §4.2 / §C1 step (vi) / Gate 0: on staged-bundle validation failure,
@@ -429,6 +453,7 @@
       '<div style="opacity:.85; max-width:640px; font-family:ui-monospace, monospace; font-size:13px;">' + esc(reason) + '</div>' +
       '<div style="opacity:.6;">Deliberate, per A18 §4.2 / Gate 0: a mismatch never silently falls back to the ordinary arena.</div>';
     document.body.appendChild(el);
+    window.gameStarted?.();
   }
 
   function boot() {
@@ -444,7 +469,7 @@
     // immediately (blockout-validate.js's own early-return) — zero added
     // latency, unaffected behaviour.
     const blockoutValidation = window.__blockoutValidation || Promise.resolve({ ok: true });
-    Promise.all([fonts, assets, blockoutValidation]).then(([, assetState, blockoutState]) => {
+    Promise.all([fonts, assets, blockoutValidation, Render.ready]).then(([, assetState, blockoutState]) => {
       if (assetState && assetState.ok === false) console.warn('Some approved art failed to decode; using safe fallback.', assetState.failed);
       if (blockoutState && blockoutState.ok === false) {
         showFatalStagingError(blockoutState.reason);
@@ -465,7 +490,7 @@
     get scale() { return scale; }, get off() { return { x: offX, y: offY }; },
     player() { return { x: Player.x, y: Player.y, screenX: Player.x * scale + offX, screenY: Player.y * scale + offY, renderSerial }; },
     renderNow() { render(); return renderSerial; },
-    step(dt=1/60) { update(dt); render(); return renderSerial; },
+    step(dt=1/60) { tSec += dt; update(dt); render(); return renderSerial; },
     get camera() { return { x: cameraX, y: cameraY, anchor: CFG.camera.anchor, clampedTop: cameraY === 0 }; },
     pause() { STATE.paused = true; }, resume() { STATE.paused = false; last = 0; },
     setReduceMotion(b) { STATE.reduceMotion = !!b; },

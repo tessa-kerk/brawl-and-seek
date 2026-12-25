@@ -33,7 +33,9 @@ def local_origin():
     class QuietHandler(http.server.SimpleHTTPRequestHandler):
         def log_message(self, format, *args): pass
     handler = lambda *a, **k: QuietHandler(*a, directory=str(GAME_ROOT), **k)
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    class Server(http.server.ThreadingHTTPServer):
+        request_queue_size = 128   # the default of 5 refused files when the game asks for ~50 at once
+    server = Server(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
     try: yield f"http://127.0.0.1:{server.server_address[1]}/index.html"
     finally: server.shutdown(); server.server_close(); thread.join()

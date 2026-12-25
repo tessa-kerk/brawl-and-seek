@@ -10,6 +10,14 @@
   const T = CFG.tile;
   const list = [];
 
+  // TEST SWITCH, off by default (25-12-2026): ?warn=0.5 makes a seeker wait that
+  // many seconds after first seeing a hider before it may fire. Sight (2.3 tiles)
+  // is shorter than tag range (2.76), so without it the shot follows at once.
+  const WARN = (() => {
+    const q = parseFloat(new URLSearchParams(location.search).get('warn'));
+    return q > 0 && q <= 2 ? q : 0;
+  })();
+
   // Every hider still in play: the player (unless found) plus live dummies.
   function hiders() {
     const out = Hiders.alive();
@@ -27,7 +35,7 @@
 
   function make(x, y) {
     return {
-      name: 'SEEKER', col: CFG.characters.seeker, isSeeker: true,
+      name: CFG.characters.seeker.name, col: CFG.characters.seeker, isSeeker: true,
       x, y, h: CFG.playerRadius * T, r: CFG.playerRadius * T * 1.02, facing: 1,
       health: TUNING.seeker.health, mistakes: 0,
       state: 'held', target: null, targetPos: null, live: false,
@@ -38,21 +46,18 @@
   function reset() {
     list.length = 0;
     const sp = Arena.spawn();
-    // start the seeker far from the player's spawn
-    const far = Arena.freeTiles
-      .map((t) => ({ t, c: Arena.centre(t.c, t.r) }))
-      .filter(({c}) => Arena.safeActorPosition?.(c.x,c.y,CFG.playerRadius*T*1.02))
-      .sort((a, b) => AI.tileDist(sp.x, sp.y, b.c.x, b.c.y) - AI.tileDist(sp.x, sp.y, a.c.x, a.c.y))[0];
-    const safe = far || {c: Arena.spawn()};
-    list.push(make(safe.c.x, safe.c.y));
+    const safe = Arena.safeActorPosition?.(sp.x, sp.y, CFG.playerRadius * T * 1.02) || sp;
+    list.push(make(safe.x, safe.y));
   }
 
   // A found hider becomes a seeker — but not instantly, or a lucky find next to
   // two more hiders cascades the whole round in a couple of seconds.
-  function spawnAt(x, y) {
+  function spawnAt(x, y, from) {
     const safe=Arena.safeActorPosition?.(x,y,CFG.playerRadius*T);
     const pos=safe || Arena.spawn();
     const s = make(pos.x, pos.y); s.state = 'patrol'; s.hold = TUNING.seeker.spawnHold; list.push(s);
+    // V72: a found brawler keeps its own picture as a seeker (display only).
+    if (from) { s.name = from.name; s.skin = TUNING.brawlers.cast[from.name]; s.facing = from.facing; }
   }
 
   // ---- the Tag: a fired projectile ---------------------------------------
@@ -117,6 +122,7 @@
         }
       }
     }
+    if (best && WARN && (s.target !== best || !s.live)) s.tagCd = Math.max(s.tagCd, WARN);
     if (best) { s.target = best; s.targetPos = { x: best.x, y: best.y }; s.live = true; s.state = 'chase'; }
   }
 

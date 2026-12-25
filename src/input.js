@@ -68,7 +68,16 @@
   // ---- visuals ----------------------------------------------------------
   const ring = el(MODE === 'fixed' ? 128 : 92), nub = el(MODE === 'fixed' ? 54 : 40);
   ring.id = 'stick-ring'; nub.id = 'stick-nub'; ring.appendChild(nub);
-  ring.style.display = MODE === 'fixed' ? 'block' : 'none';
+  // Control rings are for touch players. A coarse primary pointer gets them at
+  // once; a mouse/keyboard machine only after a real touch (touch laptops).
+  let touchUI = false;
+  function useTouchUI() {
+    touchUI = true;
+    document.body.classList.add('touch-ui');
+    if (MODE === 'fixed') ring.style.display = 'block';
+  }
+  ring.style.display = 'none';
+  if (matchMedia('(pointer: coarse)').matches) useTouchUI();
   function el(s) { const d = document.createElement('div'); Object.assign(d.style, { position: 'fixed', width: s + 'px', height: s + 'px', borderRadius: '50%', zIndex: 6, pointerEvents: 'none', transform: 'translate(-50%,-50%)', left: '0', top: '0' }); return d; }
   // Appended into #stage (not document.body): the Map Maker sheet
   // (#makerpanel, z-index 8) needs to reliably paint OVER the ring
@@ -129,6 +138,7 @@
   // ---- the one handler, rebuilt from event.touches ----------------------
   function handle(e) {
     dbg.evtCount++; dbg.lastType = e.type;
+    if (!touchUI) useTouchUI();
 
     // RECONCILE membership per touchstart (not add-only): iOS can drop a
     // touchend and REUSE identifiers, so a stale UI id could otherwise exclude a
@@ -174,6 +184,7 @@
     for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel'])
       surface.addEventListener(ev, handle, { passive: false });
     drawVisual();
+    addEventListener('resize', drawVisual);      // turning the phone moves the ring's base
   });
 
   // ---- public API -------------------------------------------------------

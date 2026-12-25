@@ -435,7 +435,7 @@
    * map itself tells you what changed. */
   function drawCamoOverlay(ctx) {
     const en = enabled(), teal = CFG.palette.teal;
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    for (let r = BOUNDARY.decorativeRows; r < rows; r++) for (let c = 0; c < cols; c++) {
       const type = typeAt(c, r);
       const on = !!en[type];
       const x = c * T, y = r * T;

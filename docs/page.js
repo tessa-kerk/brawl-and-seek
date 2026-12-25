@@ -38,7 +38,7 @@
     document.querySelectorAll('.mask').forEach((m) => m.classList.toggle('on', on.some((k) => k.dataset.k === m.dataset.m)));
     const n = on.reduce((a, k) => a + +k.dataset.n, 0);
     const line = on.length === 4 ? lines.all : on.length < 2 ? lines[on[0]?.dataset.k || ''] : '';
-    say.textContent = `${n.toLocaleString('en-GB')} of 1,350 tiles hide you. ${line}`;
+    say.textContent = `${n.toLocaleString('en-GB')} of 1,200 tiles hide you. ${line}`;
   }
   keys.forEach((k) => k.addEventListener('click', () => { k.setAttribute('aria-pressed', k.getAttribute('aria-pressed') !== 'true'); update(); }));
   update();

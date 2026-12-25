@@ -34,7 +34,7 @@
   function tileCounts() {
     if (counts) return counts;
     counts = { wall: 0, floor: 0, water: 0, bush: 0 };
-    for (let r = 0; r < Arena.rows; r++) for (let c = 0; c < Arena.cols; c++) counts[Arena.typeAt(c, r)]++;
+    for (let r = Arena.boundaryPolicy.decorativeRows; r < Arena.rows; r++) for (let c = 0; c < Arena.cols; c++) counts[Arena.typeAt(c, r)]++;
     return counts;
   }
 

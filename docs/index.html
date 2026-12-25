@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brawl & Seek, a Brawl Stars fan concept by Tessa Kerk</title>
+<meta name="description" content="My hide-and-seek mode for Brawl Stars, and what I’d do with it. Unofficial fan concept by Tessa Kerk.">
+<link rel="icon" href="data:,">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Brawl & Seek">
+<meta property="og:description" content="My hide-and-seek mode for Brawl Stars. I could have made a deck. Unofficial fan concept.">
+<meta property="og:url" content="https://tessa-kerk.github.io/brawl-and-seek/">
+<meta property="og:image" content="https://tessa-kerk.github.io/brawl-and-seek/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1E2340">
+<link rel="preload" as="image" href="assets/hero-shown.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero" id="hero">
+  <div class="stage">
+    <img class="scene" src="assets/hero-shown.webp" width="1920" height="1080" alt="A Brawl Stars style map with nine brawlers in plain sight and Belle, the seeker, by the bushes.">
+    <img class="scene painted" src="assets/hero-hidden.webp" width="1920" height="1080" alt="The same map a moment later. Everyone has vanished except Belle.">
+    <div class="sweep" aria-hidden="true"><img src="assets/brush.webp" alt=""></div>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="title">
+      <h1>Brawl <span>&</span> Seek</h1>
+      <p class="swap"><span class="see">Now you see them.</span><span class="dont">Now you don’t.</span></p>
+      <p class="tag">My hide-and-seek mode for Brawl Stars. <br>Unofficial fan concept by Tessa Kerk.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="hedge"><div class="peek" style="--x:68%"><button type="button" class="hider" aria-label="Someone is hiding here"><img src="assets/spike.webp" alt="" loading="lazy" data-name="Spike"></button></div></div>
+
+<section class="story"><div class="wrap two">
+  <div class="prose">
+    <h2>I had this idea in July</h2>
+    <p>Meccha Chameleon is a hide-and-seek game where you paint yourself to match the room. It sold 15 million copies in under a month, and I kept thinking about Brawl Stars. We already hide in bushes. Why not walls?</p>
+    <p>So I started building it. Then I got a new job, work took over, and the whole thing sat in a folder until Christmas week.</p>
+    <p>I opened it back up and found out Brawl Stars had made <a href="https://supercell.com/en/games/brawlstars/blog/release-notes/release-notes-august-2026">their own Hide &amp; Seek</a> while I was busy! There’s even a Prop Hunt version where you blend into the map if you stop moving. I love that they went for it. Here’s where I was going with mine.</p>
+    <p class="note">Psst. Five brawlers are hiding on this page. Give them a poke if you spot them.</p>
+  </div>
+  <img class="big" src="assets/leon.webp" alt="Leon, grinning under his hood." loading="lazy">
+</div></section>
+
+<section class="clip">
+  <div class="wrap">
+    <h2>Here’s a round</h2>
+    <video controls muted loop playsinline preload="none" poster="assets/round-poster.webp" width="1280" height="720" aria-label="A 26 second clip of a round, ending with the player being spotted.">
+      <source src="assets/round.mp4" type="video/mp4">
+    </video>
+    <p class="note">That’s an autopilot playing as Leon. It lasted 50 seconds.</p>
+  </div>
+</section>
+
+<div class="hedge"><div class="peek" style="--x:22%"><button type="button" class="hider" aria-label="Someone is hiding here"><img src="assets/shelly.webp" alt="" loading="lazy" data-name="Shelly"></button></div></div>
+
+<section class="rule"><div class="wrap">
+  <div class="prose">
+    <h2>Stand still and you’re paint</h2>
+    <p>It takes one second. Your brawler paints into whatever is behind it and your name goes too. Move, and everyone can see you again.</p>
+    <p>Camping doesn’t pay, though. Your score slows down the longer you stay put, and a new hiding spot earns a bonus. Sooner or later you have to run for it. That’s the bit I’d want to watch on a stream.</p>
+  </div>
+  <div class="strip">
+    <img src="assets/camo-1.webp" width="480" height="300" loading="lazy" alt="Leon standing in a bush.">
+    <img src="assets/camo-2.webp" width="480" height="300" loading="lazy" alt="Leon half painted into the bush.">
+    <img src="assets/camo-3.webp" width="480" height="300" loading="lazy" alt="The bush, with only a faint outline where Leon was.">
+  </div>
+</div></section>
+
+<section class="snow" id="snow"><div class="wrap">
+  <h2>Get found and you switch sides</h2>
+  <p>In the full event, twelve players start with one seeker. If you’re found, you join the hunt. By the end it’s eleven against one, and I’d hate to be the one.</p>
+  <div class="crowd" role="img" aria-label="Twelve brawlers. One seeker becomes eleven as hiders are found."></div>
+  <p class="count" aria-hidden="true"><b id="nh">11</b> hiding <b id="ns" class="m">1</b> seeking</p>
+</div></section>
+
+<section class="reveal">
+  <div class="wrap">
+    <h2 class="stamp">Spotted!</h2>
+    <p class="lead">Then the round ends and the map shows you where everyone was. That’s the screenshot for the group chat.</p>
+    <img src="assets/reveal.webp" width="1600" height="642" loading="lazy" alt="End-of-round map showing every hiding place, who was found and when.">
+  </div>
+</section>
+
+<section class="maker">
+  <div class="wrap">
+    <h2>Then give it to the players</h2>
+    <p class="lead">Events end. Put camouflage in Map Maker as a setting and players can keep going without one. Have a go: pick what people can hide in.</p>
+    <div class="toy">
+      <div class="keys" role="group" aria-label="Hiding surfaces">
+        <button aria-pressed="false" data-k="wall" data-n="293">Walls</button>
+        <button aria-pressed="false" data-k="floor" data-n="641">Floor</button>
+        <button aria-pressed="false" data-k="lake" data-n="101">Water</button>
+        <button aria-pressed="true" data-k="bush" data-n="315">Bushes</button>
+      </div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <div class="board">
+        <img src="assets/map.webp" width="1400" height="756" loading="lazy" alt="The full map from above.">
+        <img class="mask" data-m="wall" src="assets/mask-wall.webp" alt="" loading="lazy">
+        <img class="mask" data-m="floor" src="assets/mask-floor.webp" alt="" loading="lazy">
+        <img class="mask" data-m="lake" src="assets/mask-lake.webp" alt="" loading="lazy">
+        <img class="mask on" data-m="bush" src="assets/mask-bush.webp" alt="" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hedge"><div class="peek" style="--x:76%"><button type="button" class="hider" aria-label="Someone is hiding here"><img src="assets/nita.webp" alt="" loading="lazy" data-name="Nita"></button></div></div>
+
+<section class="plan"><div class="wrap two">
+  <div>
+  <h2>What I’d do around it</h2>
+  <ol>
+    <li><h3>Before launch</h3><p>Private lobbies with creators who already play hide-and-seek games. Put twelve of them in one round and you get twelve streams of it, each from a different hiding spot.</p></li>
+    <li><h3>Launch week</h3><p>I’d call it Fresh Paint. The arena is being redecorated overnight and the brawlers are hiding from the decorators. There’d be a Supercell Make round for camouflage skins open at the same time.</p></li>
+    <li><h3>The month after</h3><p>A Map Maker contest, with the winning maps going into the game. Then a creator cup. Each creator gets a spray, so you can wear the one you’re backing.</p></li>
+    <li><h3>Brawl-o-ween</h3><p>It comes back in costume. Get found and you turn into a monster.</p></li>
+  </ol>
+  <p class="end">I’d know it worked if people were still building these maps a month after the event ended.</p>
+  </div>
+  <img class="big" src="assets/primo.webp" alt="El Primo with his hands on his hips." loading="lazy">
+</div></section>
+
+<div class="hedge"><div class="peek" style="--x:34%"><button type="button" class="hider" aria-label="Someone is hiding here"><img src="assets/dynamike.webp" alt="" loading="lazy" data-name="Dynamike"></button></div></div>
+
+<section class="deck">
+  <div class="wrap">
+    <div class="prose">
+      <h2>This could have been a deck</h2>
+      <p>It probably should have been. Ten slides, one afternoon, done.</p>
+      <p>I’m on version 76. I went through more than thirty rounds of fixes, and most of those were about one bush. But if I have an idea, I want you to see it move, and I’ll happily make my own life harder to get there. It’s just how I am.</p>
+      <p><a class="btn" href="https://github.com/tessa-kerk/brawl-and-seek">See the code on GitHub</a></p>
+    </div>
+    <div class="evo">
+      <figure><img src="assets/then-july-20.webp" width="960" height="600" loading="lazy" alt="An early version: square acid pools, rows of fence posts and egg-shaped characters with googly eyes."><figcaption>20 July. Everyone was an egg.</figcaption></figure>
+      <figure><img src="assets/then-july-24.webp" width="960" height="444" loading="lazy" alt="Four days later: a proper map with one small yellow egg."><figcaption>24 July. Nicer map, still an egg.</figcaption></figure>
+      <figure><img src="assets/hero-shown.webp" width="1920" height="1080" loading="lazy" alt="The December version, with brawlers on the finished map."><figcaption>December. No more eggs.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<div class="hedge"><div class="peek" style="--x:60%"><button type="button" class="hider" aria-label="Someone is hiding here"><img src="assets/belle.webp" alt="" loading="lazy" data-name="Belle"></button></div></div>
+
+</main>
+
+<footer class="wrap">
+  <p class="by">Made by Tessa Kerk. I build creator programs and communities for live-service games.</p>
+  <p class="links"><a href="https://www.tessa-kerk.com">Portfolio</a> <a href="https://linkedin.com/in/tessa-kerk">LinkedIn</a></p>
+  <p class="small">I designed the mode and used AI tools to build the prototype. The map is an AI recreation of Acid Lakes based on my own gameplay recordings. Brawler pictures are official artwork from Supercell’s Fankit. This material is unofficial and is not endorsed by Supercell. For more information see <a href="https://www.supercell.com/fan-content-policy">Supercell’s Fan Content Policy</a>.</p>
+</footer>
+<p class="found" id="found" role="status"></p>
+<script src="page.js"></script>
+</body>
+</html>

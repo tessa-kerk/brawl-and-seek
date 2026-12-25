@@ -1,60 +1,67 @@
+<p align="center"><img src="docs/assets/share.jpg" alt="Brawl & Seek: brawlers in plain sight on a purple map with green lakes" width="100%"></p>
+
 # Brawl & Seek
 
-> A playable fan-concept hide-and-seek mode: paint into the arena, stay hidden, and survive the seekers.
+My hide-and-seek mode for Brawl Stars. Stand still for a second and your brawler paints itself into the wall, floor, water or bush behind it. Move, and everyone can see you again.
 
-[**Play it in your browser**](https://tessa-kerk.github.io/brawl-and-seek/)
+**[See the whole concept, with a clip of a round](https://tessa-kerk.github.io/brawl-and-seek/)**
 
-![Brawl & Seek event match](assets/showcase/hero-v43.png)
+I had the idea in July 2026, got a new job, and came back to it in December. By then Brawl Stars had made their own Hide & Seek, which I love. This is where I was going with mine. It could have been a deck.
 
-## The loop
+---
 
-Move through Acid Lakes, then hold still on a valid surface to paint your brawler into its surroundings. Movement immediately breaks camouflage, so hiding means choosing the right cover and timing your reposition.
+## Stand still and you're paint
 
-Seekers patrol the arena and fire Tags. Misses cost their health; a hit exposes a hider. The round rewards smart movement, not standing in one place forever.
+| Standing in a bush | One second later | Gone |
+|---|---|---|
+| ![Leon in a bush](docs/assets/camo-1.webp) | ![Leon half painted](docs/assets/camo-2.webp) | ![Only a faint outline left](docs/assets/camo-3.webp) |
 
-![Bush traversal](assets/showcase/bush-v43.png)
+Your score slows down the longer you stay put, and a new hiding spot earns a bonus. Sooner or later you have to run for it.
 
-Bushes are walkable cover: the local brawler becomes translucent while moving through foliage, the lower canopy stays in front, and holding still still uses the same paint-in camouflage verb.
+---
+
+## Get found and you switch sides
+
+Anyone who's found joins the seekers. When the round ends, the map shows you where everyone was.
+
+![The end-of-round map with every hiding spot marked](docs/assets/reveal.webp)
+
+---
 
 ## Map Maker
 
-Map Maker is a live sandbox for testing surface-camouflage rules, repaint timing, and the resulting arena behavior without changing the public match.
+Pick what players can hide in and how fast the paint works, then watch the same map play differently.
 
-![Map Maker controls](assets/showcase/map-maker-v43.png)
+![The Map Maker view with its camouflage settings](docs/assets/map-maker.webp)
 
-## Camouflage in action
+---
 
-![Painted camouflage state](assets/showcase/paint-v43.png)
+## Run it yourself
 
-## Playing on a phone
-
-Open the game in **landscape**. Use the on-screen touch joystick or drag on the arena to move; keyboard controls use WASD or the arrow keys. Holding still paints camouflage in over about one second. Move again to break it.
-
-## Current status
-
-The approved v43 build includes the footage-grounded follow camera, 50 × 27 Acid Lakes environment, collision, hider/seeker/Tag round loop, Map Maker, responsive landscape controls, and localized bush interaction. It is an actively developed browser prototype.
-
-## Run locally
-
-This is plain HTML, CSS, and JavaScript—no build step.
+It's plain HTML, CSS and JavaScript, so there's nothing to build.
 
 ```sh
 python -m http.server 8000
 ```
 
-Then open `http://127.0.0.1:8000/`.
+Open `http://127.0.0.1:8000/`. Move with WASD or the arrow keys, or drag on a phone held sideways. For Map Maker, add `?view=maker`.
 
-## Project structure
+| Folder | What's in it |
+|---|---|
+| `src/` | The game: movement, camouflage, seekers, rounds, drawing |
+| `data/` | The map grid and the tuning numbers |
+| `assets/` | Map art, brawler pictures, icons, fonts |
+| `tools/` | Browser tests, plus the scripts that built the map layers |
+| `docs/` | The concept page |
 
-- `src/` — rendering, movement, camera, round and interaction systems
-- `data/` — arena grid and tuning constants
-- `assets/` — approved runtime art, UI, fonts, and public screenshots
-- `tools/` — independent browser regression checks
+This is a prototype and I've stopped work on it, so a few tests are out of date and some rough edges are staying rough.
 
-## Fan content disclaimer
+## How it was made
 
-This is an unofficial fan concept by Tessa Kerk. It is not affiliated with, endorsed by, or sponsored by Supercell. No Supercell code, art, or audio is included. Created in the spirit of Supercell’s Fan Content Policy.
+I designed the mode, directed it and tested it. AI tools wrote the code with me. The map is an AI recreation of Acid Lakes based on my own gameplay recordings. The brawler pictures are official artwork from Supercell's Fankit.
 
 ---
 
-Built by [Tessa Kerk](https://linkedin.com/in/tessa-kerk) · [Portfolio](https://www.tessa-kerk.com) · [Play Brawl & Seek](https://tessa-kerk.github.io/brawl-and-seek/)
+This material is unofficial and is not endorsed by Supercell. For more information see [Supercell's Fan Content Policy](https://www.supercell.com/fan-content-policy).
+
+Made by [Tessa Kerk](https://www.tessa-kerk.com) · [LinkedIn](https://linkedin.com/in/tessa-kerk)
